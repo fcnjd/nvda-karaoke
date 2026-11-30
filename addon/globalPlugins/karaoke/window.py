@@ -1,21 +1,21 @@
 """The Karaoke window: online search, lyrics display and sing-along scrolling.
 
-The window is a plain ``wx.Frame`` with a real menu bar - the same layout as
-the b.note Karaoke application it was derived from - plus an extra "Text"
-menu for the usual find/goto actions. Speech output uses NVDA's own speech
-subsystem so it works with whatever synthesiser the user has configured.
+The window is a plain ``wx.Frame`` with a real menu bar - File, Karaoke and
+Text - plus an extra "Text" menu for the usual find/goto actions. Speech
+output uses NVDA's own speech subsystem so it works with whatever synthesiser
+the user has configured.
 """
 
 import os
 import threading
 import time
 
-import wx  # noqa: I001
-
+import addonHandler
 import gui
-import gui.guiHelper  # noqa: F401 - ensure the submodule is loaded
-import gui.settingsDialogs  # noqa: F401
+import gui.guiHelper
+import gui.settingsDialogs
 import ui
+import wx
 
 try:
 	from speech import speakMessage
@@ -30,8 +30,9 @@ except ImportError:  # pragma: no cover - only outside NVDA
 
 	log = logging.getLogger(__name__)
 
-from . import i18n  # noqa: F401  (installs _())
 from . import core, providers, settings, store
+
+addonHandler.initTranslation()
 
 #: Short pause before typed text is sent to the network (keeps typing responsive).
 SEARCH_DEBOUNCE_SECONDS = 0.4
@@ -49,7 +50,7 @@ def speak(text):
 		return
 	try:
 		speakMessage(str(text))
-	except Exception:  # noqa: BLE001 - speech must never break the UI
+	except Exception:
 		log.exception("speaking failed")
 
 
@@ -139,14 +140,14 @@ class SearchDialog(wx.Dialog):
 			# Local hits first: they are instant and they work without internet.
 			try:
 				local = store.cache_hits(query)
-			except Exception:  # noqa: BLE001
+			except Exception:
 				log.exception("cache lookup failed")
 				local = []
 			if local:
 				self._postResults(query, list(local))
 			try:
 				results = providers.search(query)
-			except Exception:  # noqa: BLE001 - report network errors to the user
+			except Exception:
 				log.exception("suggestion search failed")
 				results = []
 			results = core.merge_results(results, local)
@@ -462,7 +463,7 @@ class KaraokeFrame(wx.Frame):
 					result = providers.fetch_online(record)
 					if result and result.get("lines"):
 						store.save(record, result)
-		except Exception:  # noqa: BLE001
+		except Exception:
 			log.exception("lyrics fetch failed")
 		if not self._alive:
 			return
@@ -635,7 +636,7 @@ class KaraokeFrame(wx.Frame):
 		if self._karaoke_speak:
 			try:
 				speak(entry["text"])
-			except Exception:  # noqa: BLE001
+			except Exception:
 				log.exception("speech output failed")
 
 	# -- text helpers ------------------------------------------------------
@@ -829,7 +830,7 @@ class KaraokeFrame(wx.Frame):
 		base = None
 		try:
 			base = wx.StandardPaths.Get().GetDocumentsDir()
-		except Exception:  # noqa: BLE001
+		except Exception:
 			log.debug("could not query the documents folder", exc_info=True)
 		if not base:
 			base = os.path.join(os.path.expanduser("~"), "Documents")

@@ -23,8 +23,7 @@ _package = types.ModuleType("karaoke")
 _package.__path__ = [str(KARAOKE_DIR)]
 sys.modules["karaoke"] = _package
 
-import karaoke.core as core  # noqa: E402
-import karaoke.providers as providers  # noqa: E402
+from karaoke import providers
 
 results = []
 

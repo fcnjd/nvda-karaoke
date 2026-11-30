@@ -13,7 +13,6 @@ shipped inside the add-on.
 
 import requests
 
-from . import i18n  # noqa: F401  (installs _())
 from . import core
 
 LRCLIB_SEARCH_URL = "https://lrclib.net/api/search"

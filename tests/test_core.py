@@ -11,8 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "addon" / "globalPlugins" / "karaoke"))
 
-import core  # noqa: E402
-
+import core
 
 SYNCED_LRC = """[00:12.00]Line one
 [00:15.30]Line two
