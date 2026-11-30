@@ -1,0 +1,90 @@
+# Karaoke
+
+* Author: Julian Dreykorn, Hermes Agent
+* NVDA compatibility: 2024.1 and later
+* License: GNU General Public License version 2
+
+The Karaoke add-on searches song lyrics online, displays them in a window
+with a real menu bar and can scroll the text along with the music
+("karaoke mode") using the LRC timestamps of the song.
+
+## Opening the window
+
+* NVDA menu, Tools, "Karaoke..."
+* or press `NVDA+alt+k`
+
+On first use the window opens the online search straight away. Use File,
+"Search online..." (`Ctrl+F`) at any time.
+
+## Searching
+
+Type part of the artist and/or the title into the Search field. Suggestions
+appear automatically while you type; the label above the list tells you how
+many hits there are. Press `Enter` to accept the selected suggestion, or type
+an artist and title separated by a dash (`Artist - Title`) and press `Enter`
+without picking a suggestion.
+
+Songs that are already in the local cache are mixed into the suggestion list
+and marked with `· offline`. They are found regardless of accents and
+punctuation, so "senorita" also finds "Señorita".
+
+Sources are the key-less public services [lrcmux](https://lrcmux.dev) and
+[LRCLIB](https://lrclib.net). No account and no API key are needed.
+
+## Reading the lyrics
+
+The lyrics are shown in a read-only text area. You can move through them with
+the usual cursor keys. The header shows title, artist, album, duration and
+where the lyrics came from, and states whether karaoke is possible for this
+title (that is, whether timestamps are available).
+
+## Karaoke mode
+
+Press `Ctrl+F5` (Karaoke, Start) to start the sing-along. The current line is
+highlighted and scrolled into view; the text follows the timestamps of the
+song. `Ctrl+F6` stops it.
+
+* `Ctrl+F7` - repeat line: steps one line back so it is played again
+* `Ctrl+F8` - read current line: speaks the line that is currently highlighted
+* `Ctrl+Shift+Right` - text later (+0.5 s)
+* `Ctrl+Shift+Left` - text earlier (-0.5 s)
+* `Ctrl+Shift+0` - reset the timing offset
+* `Ctrl+Shift+S` - switch automatic scrolling on/off
+* `Ctrl+Shift+V` - switch voice output during playback on/off
+
+Voice output during playback is off by default so that the synthesiser does
+not slow the scrolling down; every menu command that changes it reports the
+new state.
+
+## Text menu
+
+* `Ctrl+Shift+F` - find text in the lyrics
+* `F3` - find next
+* `Ctrl+G` - go to line
+
+## Cache and export
+
+Every fetched song is stored in a local cache, so it can be displayed - and
+sung along to - without any internet connection.
+
+* File, "Offline titles..." (`Ctrl+O`) lists everything in the cache and
+  loads the selected song without any network access.
+* File, "Save as document..." (`Ctrl+S`) writes the displayed lyrics as a
+  plain `.txt` file into the `Karaoke` folder inside your documents folder.
+  Such exports survive a cache reset.
+* File, "Reset cache..." asks for confirmation and then deletes every cached
+  song. Saved documents are not touched.
+
+## Settings
+
+The cache folder, whether the current line is spoken during playback,
+whether the text scrolls automatically and the timing offset can be changed
+in NVDA's settings dialog, category "Karaoke".
+
+## Notes
+
+* Lyrics are fetched from public, community-maintained databases. Modern
+  pop and rock titles are usually well covered; folk songs, hymns and very
+  old recordings often have no entry.
+* Karaoke works line by line. Word-synchronised sources are reduced to their
+  line timestamps.

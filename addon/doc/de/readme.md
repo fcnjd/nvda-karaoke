@@ -1,0 +1,91 @@
+# Karaoke
+
+* Autor: Julian Dreykorn, Hermes Agent
+* NVDA-Kompatibilität: 2024.1 und neuer
+* Lizenz: GNU General Public License, Version 2
+
+Das Karaoke-Add-on sucht Songtexte im Internet, zeigt sie in einem Fenster
+mit richtiger Menüleiste an und kann den Text anhand der LRC-Zeitstempel zum
+Lied mitlaufen lassen („Karaoke-Modus“).
+
+## Fenster öffnen
+
+* NVDA-Menü, Werkzeuge, „Karaoke...“
+* oder `NVDA+Alt+K`
+
+Beim ersten Aufruf öffnet das Fenster direkt die Online-Suche. Jederzeit über
+Datei, „Online suchen...“ (`Strg+F`).
+
+## Suchen
+
+Geben Sie einen Teil des Interpreten und/oder des Titels in das Suchfeld ein.
+Während des Tippens erscheinen automatisch Vorschläge; die Beschriftung über
+der Liste nennt die Trefferzahl. `Enter` übernimmt den ausgewählten Vorschlag.
+Sie können auch „Interpret - Titel“ eingeben und ohne Auswahl `Enter` drücken.
+
+Titel, die schon im lokalen Zwischenspeicher liegen, werden in die
+Vorschlagsliste gemischt und mit `· Offline` gekennzeichnet. Sie werden
+unabhängig von Akzenten und Satzzeichen gefunden, „senorita“ findet also auch
+„Señorita“.
+
+Quellen sind die schlüsselfreien öffentlichen Dienste
+[lrcmux](https://lrcmux.dev) und [LRCLIB](https://lrclib.net). Ein Konto oder
+API-Schlüssel ist nicht nötig.
+
+## Text lesen
+
+Der Text steht in einem schreibgeschützten Textfeld und lässt sich mit den
+üblichen Cursortasten durchlaufen. Der Kopf zeigt Titel, Interpret, Album,
+Dauer und die Quelle des Textes und sagt, ob Karaoke für diesen Titel möglich
+ist (ob also Zeitstempel vorliegen).
+
+## Karaoke-Modus
+
+Mit `Strg+F5` (Karaoke, Start) beginnt das Mitlaufen. Die aktuelle Zeile wird
+hervorgehoben und in den sichtbaren Bereich gescrollt; der Text folgt den
+Zeitstempeln des Liedes. `Strg+F6` stoppt.
+
+* `Strg+F7` - Zeile wiederholen: springt eine Zeile zurück
+* `Strg+F8` - aktuelle Zeile vorlesen
+* `Strg+Umschalt+Rechts` - Text später (+0,5 s)
+* `Strg+Umschalt+Links` - Text früher (−0,5 s)
+* `Strg+Umschalt+0` - Zeitversatz zurücksetzen
+* `Strg+Umschalt+S` - automatisches Mitscrollen an/aus
+* `Strg+Umschalt+V` - Sprachausgabe beim Mitlauf an/aus
+
+Die Sprachausgabe beim Mitlauf ist standardmäßig aus, damit die Synthese das
+Mitscrollen nicht verzögert; jeder Menübefehl, der sie ändert, sagt den neuen
+Zustand an.
+
+## Menü „Text“
+
+* `Strg+Umschalt+F` - Text im Liedtext suchen
+* `F3` - weitersuchen
+* `Strg+G` - zu Zeile springen
+
+## Zwischenspeicher und Export
+
+Jeder abgerufene Titel landet in einem lokalen Zwischenspeicher und lässt sich
+damit auch ohne Internet anzeigen und mitsingen.
+
+* Datei, „Offline-Titel...“ (`Strg+O`) listet alles im Zwischenspeicher und
+  lädt den gewählten Titel ohne jeden Netzabruf.
+* Datei, „Als Dokument speichern...“ (`Strg+S`) schreibt den angezeigten Text
+  als einfache `.txt`-Datei in den Ordner `Karaoke` im Dokumente-Ordner.
+  Solche Exporte überleben ein Leeren des Zwischenspeichers.
+* Datei, „Zwischenspeicher leeren...“ fragt vorher zurück und löscht dann
+  alle gespeicherten Titel. Gespeicherte Dokumente bleiben erhalten.
+
+## Einstellungen
+
+Cache-Ordner, Vorlesen der aktuellen Zeile beim Mitlauf, automatisches
+Mitscrollen und der Zeitversatz lassen sich in den NVDA-Einstellungen in der
+Kategorie „Karaoke“ ändern.
+
+## Hinweise
+
+* Die Texte stammen aus öffentlichen, gemeinschaftlich gepflegten Datenbanken.
+  Moderne Pop- und Rocktitel sind meist gut abgedeckt; Volkslieder,
+  Kirchenlieder und sehr alte Aufnahmen haben oft keinen Eintrag.
+* Karaoke läuft zeilenweise. Wortgenau synchronisierte Quellen werden auf
+  ihren Zeilenanfang reduziert.

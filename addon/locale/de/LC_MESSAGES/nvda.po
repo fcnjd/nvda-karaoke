@@ -1,0 +1,243 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: karaoke NVDA add-on\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Julian Dreykorn\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+
+msgid "Search lyrics"
+msgstr "Liedtext suchen"
+
+msgid "&Search:"
+msgstr "&Suchen:"
+
+msgid "&Suggestions"
+msgstr "&Vorschläge"
+
+msgid "Suggestions"
+msgstr "Vorschläge"
+
+msgid "offline"
+msgstr "Offline"
+
+msgid "Enter a title or pick a suggestion."
+msgstr "Bitte einen Titel eingeben oder einen Vorschlag wählen."
+
+msgid "Karaoke"
+msgstr "Karaoke"
+
+msgid "Lyrics"
+msgstr "Liedtext"
+
+msgid "Ready. Use File, Search online to find a song."
+msgstr "Bereit. Über Datei, Online suchen einen Titel finden."
+
+msgid "&Search online..."
+msgstr "&Online suchen..."
+
+msgid "Re&load (no cache)"
+msgstr "neu &laden (ohne Cache)"
+
+msgid "Save as &document..."
+msgstr "als &Dokument speichern..."
+
+msgid "&Offline titles..."
+msgstr "&Offline-Titel..."
+
+msgid "Reset cache..."
+msgstr "Cache lee&ren..."
+
+msgid "&Close"
+msgstr "S&chließen"
+
+msgid "&File"
+msgstr "&Datei"
+
+msgid "Start"
+msgstr "&Start"
+
+msgid "Stop"
+msgstr "Sto&pp"
+
+msgid "Repeat line"
+msgstr "Zeile &wiederholen"
+
+msgid "Read current line"
+msgstr "aktuelle Zeile &vorlesen"
+
+msgid "Text later (+0.5 s)"
+msgstr "Text &später (+0,5 s)"
+
+msgid "Text earlier (-0.5 s)"
+msgstr "Text &früher (-0,5 s)"
+
+msgid "Reset timing offset"
+msgstr "Zeitversatz &zurücksetzen"
+
+msgid "Scroll the lyrics"
+msgstr "&Mitscrollen"
+
+msgid "Voice during playback"
+msgstr "Sprachausgabe beim &Mitlauf"
+
+msgid "&Karaoke"
+msgstr "&Karaoke"
+
+msgid "Find in lyrics..."
+msgstr "Im Liedtext &suchen..."
+
+msgid "Find next"
+msgstr "&Weitersuchen"
+
+msgid "Go to line..."
+msgstr "Zu &Zeile springen..."
+
+msgid "&Text"
+msgstr "&Text"
+
+msgid "Loading lyrics ..."
+msgstr "Liedtext wird geladen …"
+
+msgid "Ready."
+msgstr "Bereit."
+
+msgid "No lyrics found. Try another spelling or another suggestion."
+msgstr "Kein Liedtext gefunden. Andere Schreibweise oder einen anderen Vorschlag versuchen."
+
+msgid "Source: {source}"
+msgstr "Quelle: {source}"
+
+msgid "Karaoke mode available."
+msgstr "Karaoke-Modus verfügbar."
+
+msgid "No timestamps - sing-along is not possible."
+msgstr "Kein Zeitstempel – Mitlaufen nicht möglich."
+
+msgid "Loaded {title} by {artist}: {count} lines."
+msgstr "Geladen: {title} von {artist}, {count} Zeilen."
+
+msgid "unknown title"
+msgstr "unbekannter Titel"
+
+msgid "unknown artist"
+msgstr "unbekannter Interpret"
+
+msgid "Karaoke stopped."
+msgstr "Karaoke gestoppt."
+
+msgid "No lyrics loaded."
+msgstr "Kein Liedtext geladen."
+
+msgid "Text later."
+msgstr "Text später."
+
+msgid "Text earlier."
+msgstr "Text früher."
+
+msgid "Timing offset reset."
+msgstr "Zeitversatz zurückgesetzt."
+
+msgid "Scrolling on."
+msgstr "Mitscrollen an."
+
+msgid "Scrolling off."
+msgstr "Mitscrollen aus."
+
+msgid "Voice output on."
+msgstr "Sprachausgabe an."
+
+msgid "Voice output off."
+msgstr "Sprachausgabe aus."
+
+msgid "No timestamps available for this title."
+msgstr "Für diesen Titel liegen keine Zeitstempel vor."
+
+msgid "Text to find:"
+msgstr "Zu suchender Text:"
+
+msgid "Find in lyrics"
+msgstr "Im Liedtext suchen"
+
+msgid "Text not found."
+msgstr "Text nicht gefunden."
+
+msgid "Line number (1 - {total}):"
+msgstr "Zeilennummer (1 - {total}):"
+
+msgid "Go to line"
+msgstr "Zu Zeile springen"
+
+msgid "No lyrics in the cache yet."
+msgstr "Es sind noch keine Liedtexte im Cache."
+
+msgid "Saved titles"
+msgstr "Gespeicherte Titel"
+
+msgid "Delete all {count} cached titles?"
+msgstr "Alle {count} gespeicherten Titel löschen?"
+
+msgid "Reset cache"
+msgstr "Cache leeren"
+
+msgid "Deleted {count} cached titles, {failed} failed."
+msgstr "{count} gespeicherte Titel gelöscht, {failed} fehlgeschlagen."
+
+msgid "Deleted {count} cached titles."
+msgstr "{count} gespeicherte Titel gelöscht."
+
+msgid "No lyrics loaded yet."
+msgstr "Es ist noch kein Liedtext geladen."
+
+msgid "lyrics"
+msgstr "Liedtext"
+
+msgid "Saved as {name} in the {folder} folder."
+msgstr "Gespeichert als {name} im Ordner {folder}."
+
+msgid "Saving failed: {error}"
+msgstr "Speichern fehlgeschlagen: {error}"
+
+msgid "&Cache folder:"
+msgstr "&Cache-Ordner:"
+
+msgid "Speak the &current line during karaoke playback"
+msgstr "Aktuelle Zeile beim &Mitlauf vorlesen"
+
+msgid "&Scroll the lyrics automatically during karaoke playback"
+msgstr "Liedtext beim Mitlauf automatisch &mitscrollen"
+
+msgid "Timing &offset (milliseconds):"
+msgstr "Zeit&versatz (Millisekunden):"
+
+msgid "&Karaoke..."
+msgstr "&Karaoke..."
+
+msgid "Opens the Karaoke window for searching and displaying song lyrics"
+msgstr "Öffnet das Karaoke-Fenster zum Suchen und Anzeigen von Liedtexten"
+
+msgid ""
+"Search song lyrics online, read them in a window with a menu bar and sing\n"
+"along with the karaoke mode, which scrolls the text along by the LRC timestamps\n"
+"of the song. Lyrics can be cached for offline use and saved as a plain text\n"
+"document."
+msgstr ""
+"Songtexte im Internet suchen, in einem Fenster mit Menüleiste\n"
+"anzeigen und im Karaoke-Modus anhand der LRC-Zeitstempel des Liedes mitsingen.\n"
+"Liedtexte lassen sich für die Offline-Nutzung zwischenspeichern und als reine\n"
+"Textdatei speichern."
+
+msgid ""
+"Initial release: online lyric search and display, karaoke playback with\n"
+"optional voice output, local offline cache and export as a text document."
+msgstr ""
+"Erste Version: Online-Suche und Anzeige von Liedtexten, Karaoke-Wiedergabe\n"
+"mit optionaler Sprachausgabe, lokaler Offline-Zwischenspeicher und Export als\n"
+"Textdokument."
