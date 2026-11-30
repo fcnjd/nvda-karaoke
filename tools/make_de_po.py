@@ -122,7 +122,6 @@ msgstr ""
 
 def parse_pot(text):
 	"""Yield ``(comment_block, msgid)`` for every entry of a .pot file."""
-	entry = []
 	comments = []
 	msgid = None
 	in_msgid = False

@@ -81,11 +81,12 @@ def main():
 		raise SystemExit(f"{root} does not look like an NVDA checkout")
 
 	failures = []
-	version_file = root / "source" / "versionInfo.py"
-	version_text = version_file.read_text(encoding="utf-8", errors="replace")
-	version = re.search(r'version_display\s*=\s*"([^"]+)"', version_text)
+	version_file = root / "source" / "buildVersion.py"
+	version_text = version_file.read_text(encoding="utf-8", errors="replace") if version_file.exists() else ""
+	parts = dict(re.findall(r"^version_(year|major|minor)\s*=\s*(\d+)", version_text, re.MULTILINE))
+	version = ".".join(parts[key] for key in ("year", "major", "minor")) if len(parts) == 3 else "unknown"
 	print(f"NVDA source: {root}")
-	print(f"versionInfo: {version.group(1) if version else 'unknown'}")
+	print(f"version:     {version}")
 	print()
 
 	for module, attribute, purpose in REQUIRED:

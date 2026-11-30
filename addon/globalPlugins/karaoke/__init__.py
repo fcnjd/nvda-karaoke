@@ -10,11 +10,10 @@ timestamps of the song.
 import addonHandler
 import globalPluginHandler
 import gui
-import gui.settingsDialogs  # noqa: F401 - ensure the submodule is loaded
+import gui.settingsDialogs
 import scriptHandler
 import wx
 
-from . import i18n  # noqa: F401  (installs _())
 from . import settings
 from .window import KaraokeFrame
 
@@ -39,7 +38,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		settings.registerConfig()
 		try:
 			gui.settingsDialogs.NVDASettingsDialog.categoryClasses.append(settings.KaraokeSettingsPanel)
-		except Exception:  # noqa: BLE001
+		except Exception:
 			log.exception("could not register the Karaoke settings panel")
 		self._addToolsMenuItem()
 
@@ -49,7 +48,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			# Translators: The label of the Karaoke item in NVDA's Tools menu.
 			self._toolsMenuItem = toolsMenu.Append(wx.ID_ANY, _("&Karaoke..."))
 			gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, self._onToolsMenuItem, self._toolsMenuItem)
-		except Exception:  # noqa: BLE001
+		except Exception:
 			log.exception("could not add the Karaoke item to the Tools menu")
 
 	def _onToolsMenuItem(self, event):
@@ -76,24 +75,24 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def terminate(self):
 		try:
 			settings.unregisterConfig()
-		except Exception:  # noqa: BLE001
+		except Exception:
 			log.exception("could not unregister the Karaoke configuration section")
 		try:
 			gui.settingsDialogs.NVDASettingsDialog.categoryClasses.remove(settings.KaraokeSettingsPanel)
 		except ValueError:
 			pass
-		except Exception:  # noqa: BLE001
+		except Exception:
 			log.exception("could not remove the Karaoke settings panel")
 		if self._toolsMenuItem is not None:
 			try:
 				gui.mainFrame.sysTrayIcon.toolsMenu.Remove(self._toolsMenuItem.GetId())
-			except Exception:  # noqa: BLE001
+			except Exception:
 				log.exception("could not remove the Karaoke Tools menu item")
 			self._toolsMenuItem = None
 		if self._frame is not None:
 			try:
 				self._frame.destroy()
-			except Exception:  # noqa: BLE001
+			except Exception:
 				log.exception("could not destroy the Karaoke window")
 			self._frame = None
 		super().terminate()

@@ -1,0 +1,130 @@
+# Abgabe: NVDA-Add-on „Karaoke“ — Bericht
+
+Stand: 30.11.2026. Erstellt aus dem Konzept und der GUI der Liedtext-/Karaoke-App
+für das Braille-Notizbuch, neu aufgesetzt als NVDA-Global-Plugin.
+
+## 1. Was das Add-on tut
+
+* **NVDA-Menü → Werkzeuge → „Karaoke...“** oder **`NVDA+Alt+K`** öffnet ein
+  eigenes Fenster mit richtiger Menüleiste (Datei / Karaoke / Text).
+* **Online-Suche** über LRCLIB mit Live-Vorschlagsliste; Treffer aus dem
+  Zwischenspeicher werden eingemischt und mit `· Offline` gekennzeichnet.
+* **Zwei Quellen**, beide schlüsselfrei: zuerst der lrcmux-Aggregator
+  (meist wortgenau synchronisiert), LRCLIB als Trefferliste und Rückfall.
+* **Karaoke-Modus**: aktuelle Zeile hervorgehoben und in den sichtbaren
+  Bereich gescrollt, `Strg+F5` Start, `Strg+F6` Stopp, `Strg+F7` Zeile
+  wiederholen, `Strg+F8` aktuelle Zeile vorlesen, `Strg+Umschalt+←/→`
+  Zeitversatz ±0,5 s, `Strg+Umschalt+0` zurücksetzen.
+* **Offline-Zwischenspeicher** (JSON), **Export** als `.txt` nach
+  `Dokumente/Karaoke/`, **Einstellungskategorie „Karaoke“** in den
+  NVDA-Einstellungen.
+* Vollständig deutsch und englisch lokalisiert.
+
+## 2. Entfernte Fremd-Anteile
+
+Kein Geräte-Code mehr im Add-on. Konkret ersetzt bzw. entfernt:
+
+| vorher | jetzt |
+| --- | --- |
+| `bnote.apps.*`, `bnote.ui`, `bnote.tools.*` | NVDA: `globalPluginHandler`, `gui`/wxPython, `speech`, `ui`, `config` |
+| Braille-Tastatur-Modifier (`BRAILLE_FLAG_CTRL`, `BRAMIGRAPH_F5` …) | echte Tastenkürzel (`Ctrl+F5` …) als Menü-Beschleuniger |
+| Funktionen-Queue + App-Timer des Geräts | `wx.Timer` + `wx.CallAfter` aus Worker-Threads |
+| Gerätepfade (`~/.bnote/karaoke-cache`, `bnote-documents/Karaoke`) | `<NVDA-Konfiguration>/karaoke/cache`, `Dokumente/Karaoke` |
+| Geräte-Menümodell (`UiMenuBar`, Accelerator-Tricks) | `wx.MenuBar` mit Datei/Karaoke/Text |
+| `requests`-Aufrufe im App-Code | eigenes Modul `providers.py`, `requests` bringt NVDA mit |
+
+`core.py` enthält nur noch reine Logik (LRC-Parser, Dokumentaufbau,
+Karaoke-Index, Cache-Schlüssel, Dateinamen, Such-Faltung) und importiert
+weder NVDA noch wxPython — dadurch vollständig ohne NVDA testbar.
+
+**Dabei einen geerbten Fehler behoben:** `[mm:ss:xx]`-Zeitstempel (LRC mit
+Doppelpunkt als Bruchteil-Trenner) ließen sich vorher nicht umrechnen
+(`float("02:50")` → `ValueError`). Jetzt werden `02.50`, `02,50` und `02:50`
+korrekt behandelt (Test `test_lrc_timestamp_to_ms`).
+
+## 3. Aufbau
+
+```
+addon/globalPlugins/karaoke/
+    __init__.py     GlobalPlugin: Werkzeug-Menüeintrag, Gestik, Einstellungs-Panel
+    window.py       wx.Frame mit Menüleiste, Suchdialog, Karaoke-Zustandsmaschine, Export
+    providers.py    LRCLIB + lrcmux
+    store.py        JSON-Zwischenspeicher
+    settings.py     config-Abschnitt + NVDA-Einstellungskategorie
+    core.py         reine Logik
+addon/doc/{en,de}/readme.md
+addon/locale/de/LC_MESSAGES/nvda.po   (72/72 Strings übersetzt)
+tests/    test_core.py, test_translation.py, gui_smoke.py, live_providers.py, nvda_stub.py
+tools/    check_nvda_api.py, make_de_po.py
+```
+
+Bauen: `scons` → `karaoke-1.0.0.nvda-addon` (SCons-AddonTemplate von NV Access).
+
+## 4. Verifikation — was tatsächlich gelaufen ist
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `pytest tests/` (reine Logik + Katalog) | **22/22 grün** |
+| `tests/live_providers.py` — echte Netzanfragen | **9/9 grün** |
+| `tests/gui_smoke.py` — wx-GUI unter Xvfb | **49/49 grün** |
+| `tools/check_nvda_api.py` gegen NVDA-Quelle | **15/15 NVDA-Symbole belegt** |
+| `ruff check` über `addon/`, `tests/`, `tools/` | sauber |
+
+Details:
+
+* **Live-Netzabruf** (`tests/live_providers.py`, echte APIs):
+  „Radiohead – Creep“ → 37 Zeilen, 37 mit Zeitstempel, Quelle
+  „Deezer (lrcmux, word)“; „Adele – Hello“ → 44 Zeilen, 44 mit Zeitstempel.
+* **GUI-Smoke-Test**: erzeugt das echte Fenster mit echtem wxPython 4.2.4
+  (Ubuntu-Paket `python3-wxgtk4.0`, gleiche wxPython-Version wie NVDA 2026.3)
+  unter Xvfb und fährt Menüaufbau, Karaoke-Zustandsmaschine (Zeilenwechsel,
+  Wiederholen, Vorlesen, Zeitversatz, Hervorhebung), Suchen/Springen,
+  Speichern, Zwischenspeicher, Suchdialog und Einstellungs-Panel durch.
+  NVDA-APIs sind in `tests/nvda_stub.py` nachgebildet.
+  Dabei wurden drei echte Fehler gefunden und behoben (Tippfehler
+  `_highlightStyle` vs. `_highlight_style`, `PositionToXY` liefert ein
+  3-Tupel, falsche `initTranslation`-Annahme).
+* **API-Prüfung**: gegen den offiziellen NVDA-Quellstand Tag
+  `release-2026.3.1`, Commit `08788e9`. Alle 15 verwendeten NVDA-Symbole
+  wurden dort aufgelöst (`GlobalPlugin`, `scriptHandler.script`,
+  `addonHandler.initTranslation`, `gui.mainFrame.sysTrayIcon.toolsMenu`,
+  `gui.messageBox`, `gui.guiHelper.BoxSizerHelper`,
+  `gui.nvdaControls.SelectOnFocusSpinCtrl`,
+  `gui.settingsDialogs.SettingsPanel`, `.NVDASettingsDialog.categoryClasses`,
+  `speech.speakMessage`, `ui.message`, `config.conf`, `globalVars.appArgs`).
+
+## 5. Ehrliche Grenzen — was NICHT geprüft ist
+
+* **Das Add-on lief nicht in NVDA.** Dafür braucht es Windows mit NVDA; die
+  Bauumgebung ist Linux/ARM. Damit sind unbedingt am Gerät zu prüfen:
+  Ansage von Fenstertitel, Menüleiste und Textfeld durch NVDA,
+  Fokusverhalten beim Öffnen, Sprachausgabe im Karaoke-Modus, Braille-Ausgabe,
+  Einstellungs-Kategorie und die Gestik `NVDA+Alt+K`.
+* `lastTestedNVDAVersion = 2026.3.1` im Manifest bedeutet: **statisch** gegen
+  diesen Quellstand geprüft — nicht in NVDA ausgeführt. Nach dem ersten
+  echten Test bitte auf die eigene NVDA-Version setzen.
+* `url = None` im Manifest ist der Vorgabewert des AddonTemplate; es gibt noch
+  keine Homepage/Repo-URL. Vor einer Veröffentlichung im Add-on-Store sollte
+  ein echter `https://`-Link gesetzt werden.
+* Karaoke läuft **zeilenweise**; wortgenau synchronisierte Quellen werden auf
+  den Zeilenanfang reduziert (wie in der Vorlage).
+* Moderne Pop-/Rocktitel sind gut abgedeckt; Volks-/Kirchenlieder liefern oft
+  keinen Treffer.
+
+## 6. Manueller Testplan in NVDA (kurz)
+
+1. `karaoke-1.0.0.nvda-addon` mit laufendem NVDA öffnen → installieren,
+   NVDA neu starten.
+2. NVDA-Menü → **Werkzeuge**: Eintrag „Karaoke...“ muss angesagt werden.
+   `Enter` öffnet das Fenster; erwartet: Ansage von Titel und Suchfeld.
+3. Kurz tippen, z. B. `Creep` → Vorschlagsliste füllt sich, Beschriftung
+   nennt die Trefferzahl. `Enter` → erwartet: „Geladen: Creep von Radiohead,
+   N Zeilen.“
+4. `Strg+F5` → Zeile läuft mit; `Strg+F8` liest die aktuelle Zeile;
+   `Strg+F6` stoppt.
+5. `Strg+S` → Datei liegt unter `Dokumente\Karaoke\`.
+6. Datei → „Offline-Titel...“ (`Strg+O`) ohne Internet → Titel lädt.
+7. NVDA-Einstellungen → Kategorie **Karaoke** → Wert ändern, OK, erneut
+   öffnen → Wert ist erhalten.
+8. Ergebnis bitte zurückmelden; ich ziehe `lastTestedNVDAVersion` und etwaige
+   Korrekturen nach.

@@ -9,7 +9,6 @@ It drives the window, the karaoke state machine, the cache and the settings
 panel with the NVDA API stubbed out, and exits non-zero if any check fails.
 """
 
-import os
 import sys
 import tempfile
 import time
@@ -42,7 +41,6 @@ def main():
 	sys.path.insert(0, nvda_stub.addon_path())
 
 	import config as nvda_config
-
 	import gui
 	from karaoke import GlobalPlugin, core, providers, settings, store
 	from karaoke.window import KaraokeFrame, SearchDialog
@@ -56,6 +54,12 @@ def main():
 		settings.KaraokeSettingsPanel in gui.settingsDialogs.NVDASettingsDialog.categoryClasses,
 	)
 	check("gesture script present", hasattr(plugin, "script_openKaraoke"))
+	import karaoke.window as karaoke_window
+
+	check(
+		"gettext translation installed in every module",
+		callable(karaoke_window._) and callable(settings._),
+	)
 
 	# -- window and menu bar ----------------------------------------------
 	frame = KaraokeFrame(main_frame)
@@ -187,7 +191,6 @@ def main():
 	# -- cache reset confirmation -----------------------------------------
 	nvda_stub.message_box_answers.append(wx.YES)
 	nvda_stub.spoken.clear()
-	dialog_shown = nvda_stub.message_boxes
 	frame._onResetCacheCommand(None)
 	check("cache reset asked for confirmation", any("Delete all 1" in message for message in nvda_stub.message_boxes))
 	check("cache reset deleted the entry", store.file_count() == 0)

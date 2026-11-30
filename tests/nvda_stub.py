@@ -40,7 +40,17 @@ def install(config_path=None):
 	addonHandler = types.ModuleType("addonHandler")
 
 	def initTranslation():
-		builtins._ = lambda message: message
+		# NVDA installs ``_`` into the *calling module's* namespace, pointing at
+		# the add-on's own catalogue (see addonHandler.initTranslation). Mirror
+		# that here so ``from .i18n import _`` works under the stub too.
+		import inspect
+
+		frame = inspect.currentframe().f_back
+		module = inspect.getmodule(frame)
+		if module is not None:
+			module._ = lambda message, *args, **kwargs: message
+			module.ngettext = lambda singular, plural, count: singular if count == 1 else plural
+		builtins._ = lambda message, *args, **kwargs: message
 
 	addonHandler.initTranslation = initTranslation
 	sys.modules["addonHandler"] = addonHandler
@@ -171,7 +181,7 @@ def install(config_path=None):
 	settingsDialogs.SettingsPanel = SettingsPanel
 
 	class NVDASettingsDialog:
-		categoryClasses = []
+		categoryClasses = []  # noqa: RUF012 - mirrors NVDA's own class attribute
 
 	settingsDialogs.NVDASettingsDialog = NVDASettingsDialog
 	gui.settingsDialogs = settingsDialogs

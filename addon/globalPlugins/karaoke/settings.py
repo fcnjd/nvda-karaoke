@@ -2,15 +2,16 @@
 
 import os
 
+import addonHandler
 import config
 import globalVars
 import gui
-import gui.guiHelper  # noqa: F401 - ensure the submodule is loaded
-import gui.nvdaControls  # noqa: F401
-import gui.settingsDialogs  # noqa: F401
+import gui.guiHelper
+import gui.nvdaControls
+import gui.settingsDialogs
 import wx
 
-from . import i18n  # noqa: F401  (installs _())
+addonHandler.initTranslation()
 
 CONF_SECTION = "karaoke"
 
