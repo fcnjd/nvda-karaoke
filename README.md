@@ -15,6 +15,7 @@ tool menu/gesture/settings integration.
 * Version: 1.0.1
 * Minimum NVDA version: 2024.1.0
 * Licence: GPL v2 or later
+* Repository: <https://github.com/fcnjd/nvda-karaoke>
 
 ## Features
 
