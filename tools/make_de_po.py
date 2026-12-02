@@ -19,8 +19,9 @@ GERMAN = {
 	"&Karaoke...": "&Karaoke...",
 	"Search lyrics": "Liedtext suchen",
 	"&Search:": "&Suchen:",
-	"&Suggestions": "&Vorschläge",
-	"Suggestions": "Vorschläge",
+	"No search yet.": "Noch keine Suche.",
+	"Searching…": "Suche läuft …",
+	"{count} suggestion": ("{count} Vorschlag", "{count} Vorschläge"),
 	"offline": "Offline",
 	"Enter a title or pick a suggestion.": "Bitte einen Titel eingeben oder einen Vorschlag wählen.",
 	"Ready. Use File, Search online to find a song.": "Bereit. Über Datei, Online suchen einen Titel finden.",
@@ -108,6 +109,28 @@ unter Tastenbefehle in der Kategorie Karaoke individuell zuweisen.
 1.0.0: Erste Version: Online-Suche und Anzeige von Liedtexten,
 Karaoke-Wiedergabe mit optionaler Sprachausgabe, lokaler
 Offline-Zwischenspeicher und Export als Textdokument.""",
+	"""1.1.0: the search field is now an editable combo box. Type your query and
+the suggestions appear in the same control, browse them with the up and down
+arrow keys, and press Enter to load the selected song or the text you typed. A
+persistent status line reports the number of suggestions. This also fixes
+searches that silently returned nothing when the query was typed while an
+earlier request was still running.
+1.0.1: the add-on no longer occupies a key combination - the command
+"Opens the Karaoke window for searching and displaying song lyrics" can be
+assigned individually under Input gestures, category Karaoke.
+1.0.0: first release: online lyric search and display, karaoke playback with
+optional voice output, local offline cache and export as a text document.""": """1.1.0: Das Suchfeld ist jetzt ein editierbares Kombinationsfeld. Sie tippen
+Ihre Suche, und die Vorschläge erscheinen im selben Feld; mit Pfeil auf und ab
+durchlaufen Sie sie, und mit Enter laden Sie den gewählten Titel oder den
+eingetippten Text. Eine dauerhafte Statuszeile nennt die Zahl der Vorschläge.
+Außerdem behebt diese Version Suchen, die still leer blieben, wenn während
+einer laufenden Anfrage weitergetippt wurde.
+1.0.1: Das Add-on belegt keine eigene Tastenkombination mehr - der Befehl
+„Öffnet das Karaoke-Fenster zum Suchen und Anzeigen von Liedtexten“ lässt sich
+unter Tastenbefehle in der Kategorie Karaoke individuell zuweisen.
+1.0.0: Erste Version: Online-Suche und Anzeige von Liedtexten,
+Karaoke-Wiedergabe mit optionaler Sprachausgabe, lokaler
+Offline-Zwischenspeicher und Export als Textdokument.""",
 }
 
 HEADER = """msgid ""
@@ -127,9 +150,10 @@ msgstr ""
 
 
 def parse_pot(text):
-	"""Yield ``(comment_block, msgid)`` for every entry of a .pot file."""
+	"""Yield ``(comment_block, msgid, plural)`` for every entry of a .pot file."""
 	comments = []
 	msgid = None
+	plural = None
 	in_msgid = False
 	for line in text.splitlines():
 		if line.startswith("#"):
@@ -138,10 +162,15 @@ def parse_pot(text):
 			continue
 		if line.startswith("msgid "):
 			if msgid is not None:
-				yield comments, msgid
+				yield comments, msgid, plural
 				comments = []
 			in_msgid = True
 			msgid = _unquote(line[len("msgid ") :])
+			plural = None
+			continue
+		if line.startswith("msgid_plural "):
+			in_msgid = False
+			plural = _unquote(line[len("msgid_plural ") :])
 			continue
 		if line.startswith("msgstr"):
 			in_msgid = False
@@ -149,7 +178,7 @@ def parse_pot(text):
 		if in_msgid and line.startswith('"'):
 			msgid += _unquote(line)
 	if msgid is not None:
-		yield comments, msgid
+		yield comments, msgid, plural
 
 
 def _unquote(line):
@@ -179,7 +208,7 @@ def main():
 	out = [HEADER]
 	translated = 0
 	missing = []
-	for comments, msgid in entries:
+	for comments, msgid, plural in entries:
 		if not msgid:
 			continue
 		german = GERMAN.get(msgid)
@@ -191,12 +220,20 @@ def main():
 		out.append("")
 		out.extend(comments)
 		out.append(f"msgid {quote(msgid)}")
-		out.append(f"msgstr {quote(german)}")
+		if plural is None:
+			out.append(f"msgstr {quote(german)}")
+		else:
+			out.append(f"msgid_plural {quote(plural)}")
+			translations = german if isinstance(german, tuple) else (german, german)
+			for index, translation in enumerate(translations):
+				out.append(f"msgstr[{index}] {quote(translation)}")
 	out.append("")
 
 	target.parent.mkdir(parents=True, exist_ok=True)
 	target.write_text("\n".join(out), encoding="utf-8")
-	print(f"{translated}/{len([m for _c, m in entries if m])} strings translated -> {target.relative_to(root)}")
+	print(
+		f"{translated}/{len([m for _c, m, _p in entries if m])} strings translated -> {target.relative_to(root)}"
+	)
 	if missing:
 		print("untranslated:")
 		for msgid in missing:

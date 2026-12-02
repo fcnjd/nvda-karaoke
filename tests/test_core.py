@@ -147,7 +147,10 @@ def test_merge_results_prefers_online():
 def test_record_label():
 	assert core.record_label({"artist": "A", "title": "T", "duration": 95}) == "A – T (1:35)"
 	assert core.record_label({"title": "T"}, offline_marker="offline") == "T"
-	assert core.record_label({"artist": "A", "title": "T", "from_cache": True}, offline_marker="offline") == "A – T · offline"
+	assert (
+		core.record_label({"artist": "A", "title": "T", "from_cache": True}, offline_marker="offline")
+		== "A – T · offline"
+	)
 
 
 @pytest.mark.parametrize(

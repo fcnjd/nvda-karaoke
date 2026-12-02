@@ -25,10 +25,12 @@ On first use the window opens the online search straight away. Use File,
 ## Searching
 
 Type part of the artist and/or the title into the Search field. Suggestions
-appear automatically while you type; the label above the list tells you how
-many hits there are. Press `Enter` to accept the selected suggestion, or type
-an artist and title separated by a dash (`Artist - Title`) and press `Enter`
-without picking a suggestion.
+appear in the same editable combo box when the search completes. The status
+below the field shows the number of hits; use NVDA object navigation or the
+review cursor to read it. Use the up and down arrow keys to hear and select a suggestion.
+Press `Enter` to load the selected song immediately. If no suggestion is
+selected, `Enter` loads the typed text. You can enter an artist and title
+separated by a dash (`Artist - Title`).
 
 Songs that are already in the local cache are mixed into the suggestion list
 and marked with `· offline`. They are found regardless of accents and

@@ -33,10 +33,11 @@ MODULE_FILES = {
 }
 
 #: (module, attribute, human readable purpose)
-REQUIRED = [
+REQUIRED: list[tuple[str, str, str]] = [
 	("globalPluginHandler", "GlobalPlugin", "base class of the add-on"),
-	("scriptHandler", "script", "decorator that binds the NVDA+alt+k gesture"),
+	("scriptHandler", "script", "decorator that registers the add-on's command"),
 	("addonHandler", "initTranslation", "loads the gettext catalogue"),
+	("addonHandler", "ngettext", "translates the suggestion count plural"),
 	("gui", "mainFrame", "parent window and NVDA menu bar"),
 	("gui", "messageBox", "confirmation and error dialogs"),
 	("gui.guiHelper", "BoxSizerHelper", "settings panel layout"),
@@ -49,7 +50,7 @@ REQUIRED = [
 	("globalVars", "appArgs", "location of the NVDA configuration directory"),
 ]
 
-EXTRA = [
+EXTRA: list[tuple[str, str, str]] = [
 	(
 		"source/gui/__init__.py",
 		r"\bself\.toolsMenu\b",
@@ -64,12 +65,22 @@ EXTRA = [
 
 
 def definition_patterns(attribute):
+	"""Regexes that count as evidence for ``attribute`` in an NVDA source file.
+
+	The last pattern is deliberately unanchored: NVDA installs some names as
+	*string literals* rather than as definitions, for example
+	``addonHandler.initTranslation`` builds
+	``{translations.ngettext: "ngettext", ...}`` and then does
+	``setattr(module, installAs, funcName)``. Requiring the quote at the start
+	of the line would report those names as missing.
+	"""
 	return [
 		rf"^\s*def {re.escape(attribute)}\b",
 		rf"^\s*class {re.escape(attribute)}\b",
 		rf"^\s*{re.escape(attribute)}\s*[:=]",
 		rf'^\s*"{re.escape(attribute)}"',
 		rf"^\s*{re.escape(attribute)},\s*$",
+		rf'"{re.escape(attribute)}"',
 	]
 
 
