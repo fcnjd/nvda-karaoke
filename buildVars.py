@@ -45,7 +45,7 @@ optional voice output, local offline cache and export as a text document.""",
 	# Author(s)
 	addon_author="Julian Dreykorn <dreykorn.julian@gmail.com>",
 	# URL for the add-on documentation support
-	addon_url=None,
+	addon_url="https://github.com/fcnjd/nvda-karaoke",
 	# URL for the add-on repository where the source code can be found
 	addon_sourceURL=None,
 	# Documentation file name
