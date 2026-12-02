@@ -1,6 +1,11 @@
 # Plan: Suchfeld auf ComboBox umbauen + Race-Condition beheben
 
-Status: **Entwurf — wartet auf Julians Antworten (Abschnitt 6)**
+Status: **eingefroren** — Entscheidungen von Julian liegen vor, Umsetzung durch Codex.
+
+## 0. Entscheidungen (Julian, 02.12.2026)
+
+1. Die Suche **bleibt in einem eigenen Dialog** (kein Inline-Feld im Hauptfenster).
+2. **Enter lädt sofort** — die aktuell markierte Auswahl, sonst der eingetippte Text.
 
 ## 1. Ziel
 
@@ -88,12 +93,9 @@ wiederverwendet — keine neue Suchlogik.
 * Bestehende 50 Smoke-Checks und 22 pytest-Tests bleiben grün.
 * `ruff check` sauber.
 
-## 6. Offene Fragen an Julian (vor dem Start)
+## 6. Hinweis an den Implementer (Codex)
 
-1. **Wo soll die Suche leben?** Weiter im eigenen Dialog (wie jetzt), oder
-   direkt im Hauptfenster als Feld über dem Text, sodass der Dialog ganz
-   entfällt?
-2. **Was macht Enter?** Sofort laden, oder erst in die Liste springen und
-   einen zweiten Enter verlangen?
-
-Ohne Antwort nehme ich an: (1) Dialog bleibt, (2) Enter lädt sofort.
+`AGENTS.md` im Repo lesen. Wenn etwas entscheidend unklar ist: **nicht raten** —
+die Frage an den Anfang der Endnachricht stellen, mit den Optionen und dem, was
+du ohne Antwort annehmen würdest. Sonst die Skizze umsetzen, Tests ergänzen und
+am Ende die Testausgabe zeigen.
