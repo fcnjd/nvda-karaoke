@@ -17,26 +17,42 @@ MO = ROOT / "addon" / "locale" / "de" / "LC_MESSAGES" / "nvda.mo"
 
 def parse_po(text):
 	entries = {}
-	msgid = msgstr = None
+	msgid = msgid_plural = None
+	msgstr = {}
 	field = None
+
+	def save_entry():
+		if msgid:
+			entries[msgid] = msgstr.get(0, "")
+			if msgid_plural is not None:
+				entries[msgid_plural] = msgstr.get(1, "")
+
 	for line in text.splitlines():
 		if line.startswith("msgid "):
-			if field == "msgstr" and msgid:
-				entries[msgid] = msgstr
+			save_entry()
 			field = "msgid"
 			msgid = line[6:].strip()[1:-1]
-			msgstr = ""
+			msgid_plural = None
+			msgstr = {}
+		elif line.startswith("msgid_plural "):
+			field = "msgid_plural"
+			msgid_plural = line[13:].strip()[1:-1]
 		elif line.startswith("msgstr "):
-			field = "msgstr"
-			msgstr = line[7:].strip()[1:-1]
-		elif line.startswith('"') and field:
+			field = 0
+			msgstr[0] = line[7:].strip()[1:-1]
+		elif line.startswith("msgstr["):
+			index = int(line.split("]", 1)[0][7:])
+			field = index
+			msgstr[index] = line.split(" ", 1)[1][1:-1]
+		elif line.startswith('"') and field is not None:
 			value = line.strip()[1:-1].replace('\\"', '"').replace("\\n", "\n")
 			if field == "msgid":
 				msgid += value
+			elif field == "msgid_plural":
+				msgid_plural += value
 			else:
-				msgstr += value
-	if field == "msgstr" and msgid:
-		entries[msgid] = msgstr
+				msgstr[field] += value
+	save_entry()
 	return entries
 
 

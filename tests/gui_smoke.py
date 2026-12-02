@@ -11,6 +11,7 @@ panel with the NVDA API stubbed out, and exits non-zero if any check fails.
 
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -73,10 +74,14 @@ def main():
 	menu_labels = [menu_bar.GetMenuLabelText(i) for i in range(menu_bar.GetMenuCount())]
 	check("menu bar has File/Karaoke/Text", menu_labels == ["File", "Karaoke", "Text"], menu_labels)
 	karaoke_menu = menu_bar.GetMenu(1)
-	karaoke_labels = [item.GetItemLabelText() for item in karaoke_menu.GetMenuItems() if not item.IsSeparator()]
+	karaoke_labels = [
+		item.GetItemLabelText() for item in karaoke_menu.GetMenuItems() if not item.IsSeparator()
+	]
 	check(
 		"karaoke menu items",
-		"Start" in karaoke_labels and "Read current line" in karaoke_labels and "Text later (+0.5 s)" in karaoke_labels,
+		"Start" in karaoke_labels
+		and "Read current line" in karaoke_labels
+		and "Text later (+0.5 s)" in karaoke_labels,
 		karaoke_labels,
 	)
 	check("text area is read-only", not frame.text.IsEditable())
@@ -133,7 +138,9 @@ def main():
 	frame._onToggleSpeakCommand(None)
 	check("voice during playback toggled", frame._karaoke_speak is True and frame._speakMenuItem.IsChecked())
 	frame._onToggleScrollCommand(None)
-	check("scrolling toggled", frame._scroll_during_playback is False and not frame._scrollMenuItem.IsChecked())
+	check(
+		"scrolling toggled", frame._scroll_during_playback is False and not frame._scrollMenuItem.IsChecked()
+	)
 	frame._onToggleScrollCommand(None)
 	frame._onToggleSpeakCommand(None)
 
@@ -144,11 +151,17 @@ def main():
 	# -- find / go to line --------------------------------------------------
 	frame._find_text = "Line two"
 	frame._findNext()
-	check("find selects the match", frame.text.GetStringSelection() == "Line two", frame.text.GetStringSelection())
+	check(
+		"find selects the match",
+		frame.text.GetStringSelection() == "Line two",
+		frame.text.GetStringSelection(),
+	)
 	frame._find_text = "does not exist"
 	nvda_stub.spoken.clear()
 	frame._findNext()
-	check("find reports a miss", any("not found" in message for message in nvda_stub.spoken), nvda_stub.spoken)
+	check(
+		"find reports a miss", any("not found" in message for message in nvda_stub.spoken), nvda_stub.spoken
+	)
 
 	# -- saving ------------------------------------------------------------
 	out_dir = tmp / "docs"
@@ -175,13 +188,182 @@ def main():
 
 	# -- search dialog (without the modal loop) ----------------------------
 	dialog = SearchDialog(frame, lambda rec: None)
+	check("search field is an editable combo box", isinstance(dialog.queryField, wx.ComboBox))
+	check("dialog keeps a usable size", dialog.GetSize().width >= 420 and dialog.GetSize().height >= 280)
+	frame.Show()
+	dialog.Show()
+	wx.YieldIfNeeded()
+	check("search field gets focus", wx.Window.FindFocus() is dialog.queryField)
+	# Requirement 2 (Up/Down navigation) remains unverified: wxGTK does not
+	# change a closed editable combo's selection for synthetic arrow keys.
+	# wxTE_PROCESS_ENTER on wx.ComboBox is also Windows-only.
+	nvda_stub.spoken.clear()
+	dialog._onTimer(None)
+	check("empty search keeps initial status", dialog.suggestionsLabel.GetLabel() == "No search yet.")
+	check("empty search is not announced", not nvda_stub.spoken)
 	dialog._last_query = "a"
-	dialog._applyResults("a", [{"artist": "A", "title": "T", "album": "", "duration": 95}])
-	check("suggestion list populated", dialog.suggestionsList.GetCount() == 1)
-	check("suggestion label shows the count", "(1)" in dialog.suggestionsLabel.GetLabel(), dialog.suggestionsLabel.GetLabel())
+	dialog._typed_query = "a"
+	dialog._applyResults(
+		"a", [{"artist": "A", "title": "T", "album": "", "duration": 95}], dialog._generation
+	)
+	check("suggestion combo populated", dialog.queryField.GetCount() == 1)
+	check(
+		"result count is spoken and shown",
+		any("suggestion" in message for message in nvda_stub.spoken)
+		and dialog.suggestionsLabel.GetLabel() == "1 suggestion",
+		(nvda_stub.spoken, dialog.suggestionsLabel.GetLabel()),
+	)
 	resolved = dialog._resolveRecord()
-	check("dialog resolves the selected record", resolved is not None and resolved["title"] == "T", resolved)
+	check(
+		"Enter without selection resolves best match",
+		resolved is not None and resolved["title"] == "T",
+		resolved,
+	)
+	dialog.queryField.SetSelection(0)
+	dialog._applyResults(
+		"a",
+		[
+			{"artist": "A", "title": "T", "album": "", "duration": 95},
+			{"artist": "A", "title": "Another", "album": "", "duration": 95},
+		],
+		dialog._generation,
+	)
+	check("new results refresh selected combo", dialog.queryField.GetCount() == 2)
+	check("selected suggestion survives refresh", dialog._resolveRecord()["title"] == "T")
+	dialog.queryField.SetValue("senorita 2019")
+	dialog._last_query = "senorita 2019"
+	dialog._applyResults(
+		"senorita 2019",
+		[{"artist": "Shawn Mendes", "title": "Senorita", "album": "", "duration": 191}],
+		dialog._generation,
+	)
+	check("provider qualifier result remains visible", dialog.queryField.GetCount() == 1)
+	check(
+		"count is persistent without interrupting typing",
+		dialog.suggestionsLabel.GetLabel() == "1 suggestion",
+	)
+	nvda_stub.spoken.clear()
+	dialog._updateChoices()
+	check(
+		"refreshing the list alone announces nothing",
+		not nvda_stub.spoken,
+		nvda_stub.spoken,
+	)
+	dialog.queryField.SetSelection(0)
+	dialog._applyResults(
+		"senorita 2019",
+		[{"artist": "Another", "title": "Song", "album": "", "duration": 191}],
+		dialog._generation,
+	)
+	check("lost selection restores typed text", dialog.queryField.GetValue() == "senorita 2019")
+	dialog.queryField.SetValue("senorita")
+	dialog.queryField.SetInsertionPoint(3)
+	dialog._last_query = "senorita"
+	dialog._applyResults(
+		"senorita", [{"artist": "A", "title": "Senorita", "album": "", "duration": 95}], dialog._generation
+	)
+	check("results preserve query caret", dialog.queryField.GetInsertionPoint() == 3)
+
+	# The two defects the final review found: a rebuild must not drop an active
+	# text selection, and the shadow copy of the query must not diverge from
+	# what the field shows.
+	class _SkipEvent:
+		def Skip(self):
+			pass
+
+	dialog.queryField.SetValue("abba")
+	dialog.queryField.SetInsertionPoint(0)
+	dialog.queryField.SetTextSelection(0, 4)
+	dialog._last_query = "abba"
+	dialog._applyResults(
+		"abba",
+		[{"artist": "ABBA", "title": "Mamma Mia", "album": "", "duration": 213}],
+		dialog._generation,
+	)
+	check(
+		"list rebuild keeps an active text selection",
+		dialog.queryField.GetTextSelection() == (0, 4),
+		dialog.queryField.GetTextSelection(),
+	)
+	dialog.queryField.SetSelection(0)
+	dialog._onQueryTyped(_SkipEvent())
+	check(
+		"picking a suggestion keeps the shadow query in sync",
+		dialog._typed_query == dialog.queryField.GetValue(),
+		(dialog._typed_query, dialog.queryField.GetValue()),
+	)
+
+	dialog.queryField.SetValue("yellow")
+	check("typing does not rebuild suggestions", dialog.queryField.GetCount() == 1)
+	check("new text does not resolve an old result", dialog._resolveRecord()["title"] == "yellow")
 	dialog.Destroy()
+
+	# A slow prefix request must not swallow the full query or apply stale results.
+	dialog = SearchDialog(frame, lambda rec: None)
+	first_started = threading.Event()
+	release_first = threading.Event()
+	searched = []
+	original_search = providers.search
+	original_cache_hits = store.cache_hits
+	original_debounce = karaoke_window.SEARCH_DEBOUNCE_SECONDS
+
+	def controlled_search(query):
+		searched.append(query)
+		if query == "s":
+			first_started.set()
+			release_first.wait(2)
+		return [
+			{
+				"artist": "Camila Cabello",
+				"title": "Senorita" if query == "senorita" else "Stale",
+				"album": "",
+				"duration": 191,
+			}
+		]
+
+	try:
+		providers.search = controlled_search
+		store.cache_hits = lambda query: []
+		karaoke_window.SEARCH_DEBOUNCE_SECONDS = 0.05
+		dialog.queryField.SetValue("s")
+		deadline = time.monotonic() + 2
+		while time.monotonic() < deadline and not first_started.is_set():
+			wx.YieldIfNeeded()
+			time.sleep(0.01)
+		check("first search reaches provider", first_started.is_set())
+		for letter in "enorita":
+			dialog.queryField.SetValue(dialog.queryField.GetValue() + letter)
+			wx.YieldIfNeeded()
+		# The complete query must finish while the prefix remains blocked.
+		deadline = time.monotonic() + 2
+		while time.monotonic() < deadline and (
+			dialog.queryField.GetCount() == 0 or dialog.queryField.GetClientData(0)["title"] != "Senorita"
+		):
+			wx.YieldIfNeeded()
+			time.sleep(0.01)
+		check(
+			"rapid typing returns results for the complete text",
+			"senorita" in searched
+			and dialog.queryField.GetCount() == 1
+			and dialog.queryField.GetClientData(0)["title"] == "Senorita",
+			searched,
+		)
+		check("complete result is displayed", dialog._resolveRecord()["title"] == "Senorita")
+		release_first.set()
+		deadline = time.monotonic() + 1
+		while time.monotonic() < deadline:
+			wx.YieldIfNeeded()
+			time.sleep(0.01)
+		check(
+			"abandoned prefix results are discarded",
+			dialog.queryField.GetCount() == 1 and dialog.queryField.GetClientData(0)["title"] == "Senorita",
+		)
+	finally:
+		release_first.set()
+		providers.search = original_search
+		store.cache_hits = original_cache_hits
+		karaoke_window.SEARCH_DEBOUNCE_SECONDS = original_debounce
+		dialog.Destroy()
 
 	dialog = SearchDialog(frame, lambda rec: None)
 	dialog.queryField.SetValue("Mendes - Senorita")
@@ -198,7 +380,10 @@ def main():
 	nvda_stub.message_box_answers.append(wx.YES)
 	nvda_stub.spoken.clear()
 	frame._onResetCacheCommand(None)
-	check("cache reset asked for confirmation", any("Delete all 1" in message for message in nvda_stub.message_boxes))
+	check(
+		"cache reset asked for confirmation",
+		any("Delete all 1" in message for message in nvda_stub.message_boxes),
+	)
 	check("cache reset deleted the entry", store.file_count() == 0)
 
 	# -- settings panel ----------------------------------------------------

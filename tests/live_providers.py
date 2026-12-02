@@ -84,7 +84,11 @@ def main():
 	records = providers.search("test", session=session)
 	check("LRCLIB search de-duplicates by artist/title", len(records) == 1, records)
 	result = providers.fetch_lrcmux("Artist", "Test", "Album", 95, session=session)
-	check("lrcmux payload parsed", result is not None and len(result["lines"]) == 2, result and result.get("source"))
+	check(
+		"lrcmux payload parsed",
+		result is not None and len(result["lines"]) == 2,
+		result and result.get("source"),
+	)
 	check("lrcmux source string", result["source"] == "Deezer (lrcmux, word)", result["source"])
 	result = providers.fetch_lrclib("Artist", "Test", "Album", 95, session=session)
 	check("LRCLIB synced lyrics parsed", result is not None and result["lines"][0]["start"] == 12000, result)
@@ -113,7 +117,9 @@ def main():
 		synced = sum(1 for line in lines if line.get("start") is not None)
 		check(f"live fetch {artist} - {title} returns lines", len(lines) > 0, len(lines))
 		synced_any = synced_any or synced > 0
-		print(f"       {artist} - {title}: {result.get('source')}, {len(lines)} lines, {synced} with timestamps")
+		print(
+			f"       {artist} - {title}: {result.get('source')}, {len(lines)} lines, {synced} with timestamps"
+		)
 	check("at least one live source is synchronised", synced_any)
 
 	failed = [name for name, ok in results if not ok]

@@ -25,9 +25,12 @@ Datei, „Online suchen...“ (`Strg+F`).
 ## Suchen
 
 Geben Sie einen Teil des Interpreten und/oder des Titels in das Suchfeld ein.
-Während des Tippens erscheinen automatisch Vorschläge; die Beschriftung über
-der Liste nennt die Trefferzahl. `Enter` übernimmt den ausgewählten Vorschlag.
-Sie können auch „Interpret - Titel“ eingeben und ohne Auswahl `Enter` drücken.
+Nach der Suche erscheinen Vorschläge im selben editierbaren Kombinationsfeld.
+Der Status darunter zeigt die Trefferzahl; mit der NVDA-Objektnavigation oder
+dem Betrachtungscursor können Sie sie lesen. Mit Pfeil hoch und runter hören
+und wählen Sie einen Vorschlag. `Enter` lädt den ausgewählten Titel
+sofort. Ohne Auswahl lädt `Enter` den eingegebenen Text. Sie können auch
+„Interpret - Titel“ eingeben.
 
 Titel, die schon im lokalen Zwischenspeicher liegen, werden in die
 Vorschlagsliste gemischt und mit `· Offline` gekennzeichnet. Sie werden

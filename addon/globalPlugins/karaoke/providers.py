@@ -178,7 +178,9 @@ def fetch_lrclib(artist, title, album, duration, session=None):
 		plain = data.get("plainLyrics") or ""
 		if not plain:
 			return None
-		lines = [{"text": line.strip(), "start": None, "end": None} for line in plain.splitlines() if line.strip()]
+		lines = [
+			{"text": line.strip(), "start": None, "end": None} for line in plain.splitlines() if line.strip()
+		]
 		source = "LRCLIB (text)"
 	return {
 		"source": source,
