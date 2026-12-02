@@ -165,3 +165,42 @@ nicht“ fehlt in dem Ausschnitt die entscheidende Stelle: er beginnt mitten in
 der Sitzung bei `10:24:04`. Benötigt wird der Log **ab NVDA-Start**
 (`%TEMP%\nvda.log`) bzw. die Zeilen mit `ERROR`/`CRITICAL`/`Traceback`.
 
+## 8. Version 1.1.0 — Suchfeld als Kombinationsfeld
+
+Das Suchfeld ist jetzt ein editierbares `wx.ComboBox` nach dem Muster des
+Modellwählers in VisionAssistantPro: tippen, Vorschläge erscheinen im selben
+Feld, mit Pfeil auf/ab durchhören, Enter lädt Auswahl oder eingetippten Text.
+Darunter eine dauerhafte Statuszeile mit der Trefferzahl, die per
+Review-Cursor jederzeit nachlesbar ist.
+
+**Behobener Fehler:** Die Suche blieb bei schnellem Tippen oft leer, weil der
+endgültige Suchbegriff nie gesucht wurde. `_onTimer` setzte `_last_query` vor
+der `_searching`-Prüfung, sodass weitere Tastendrücke zwar den Text, aber
+keinen Lauf aktualisierten — und der frühe `return` danach jeden neuen Versuch
+verschluckte. Belegt im NVDA-Debuglog (8 Tastendrücke in 1,06 s → „Vorschläge
+(0)"; derselbe Begriff später → 20 Treffer).
+
+**Bewusst weggelassen:** das lokale Nachfiltern der Anbieter-Treffer. Es ergibt
+nur bei einer statischen Liste Sinn; bei asynchronen Treffern für genau den
+getippten Text wirft es gültige Ergebnisse weg und lässt Liste, Zähler und
+Enter auseinanderlaufen.
+
+### Verifikation
+
+* `pytest` 22/22; GUI-Smoke-Test unter Xvfb **70/70**; `ruff check` und
+  `ruff format --check` sauber; `scons` baut.
+* 16/16 verwendete NVDA-Symbole statisch gegen `release-2026.3.1` geprüft.
+* Drei unabhängige Review-Durchgänge durch frischen Kontext mit anderem
+  Modellhaus; die gefundenen Punkte sind eingearbeitet (Cursor-/Auswahl-Erhalt
+  beim Neuaufbau, Generationszähler gegen veraltete Ergebnisse, Ansage erst
+  nach Eintreffen der Treffer, Plural, dauerhafte Statuszeile).
+
+### Was weiterhin am Gerät zu prüfen ist
+
+* **Pfeil auf/ab und Enter** sind auf wxGTK nicht prüfbar
+  (`wxTE_PROCESS_ENTER` ist bei `wxComboBox` Windows-only). Am Rechner
+  bestätigt: Pfeil klappt die Liste auf, Enter lädt beim ersten Druck.
+* Fokusverhalten unter `ShowModal()` auf MSW.
+* Der Hinweis „ohne Unterbrechung des Zeichen-Echos" hängt an NVDA's
+  Sprachpriorität und ist auf Linux nicht messbar.
+

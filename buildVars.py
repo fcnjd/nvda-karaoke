@@ -32,11 +32,17 @@ of the song. Lyrics can be cached for offline use and saved as a plain text
 document.""",
 	),
 	# version
-	addon_version="1.0.1",
+	addon_version="1.1.0",
 	# Brief changelog for this version
 	# Translators: what's new content for the add-on version to be shown in the add-on store
 	addon_changelog=_(
-		"""1.0.1: the add-on no longer occupies a key combination - the command
+		"""1.1.0: the search field is now an editable combo box. Type your query and
+the suggestions appear in the same control, browse them with the up and down
+arrow keys, and press Enter to load the selected song or the text you typed. A
+persistent status line reports the number of suggestions. This also fixes
+searches that silently returned nothing when the query was typed while an
+earlier request was still running.
+1.0.1: the add-on no longer occupies a key combination - the command
 "Opens the Karaoke window for searching and displaying song lyrics" can be
 assigned individually under Input gestures, category Karaoke.
 1.0.0: first release: online lyric search and display, karaoke playback with

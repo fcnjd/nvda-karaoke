@@ -20,8 +20,10 @@ import wx
 try:
 	from speech import speakMessage
 except ImportError:  # pragma: no cover - only outside NVDA
+
 	def speakMessage(text, priority=None):
 		pass
+
 
 try:
 	from logHandler import log
@@ -70,28 +72,25 @@ class SearchDialog(wx.Dialog):
 		)
 		self._on_accept = on_accept
 		self._last_query = None
-		self._searching = False
-		self._search_lock = threading.Lock()
+		self._generation = 0
 		self._results = []
-		self._display = {}
+		self._results_query = None
+		self._typed_query = ""
+		self._updating_choices = False
 		self._alive = True
 
 		mainSizer = wx.BoxSizer(wx.VERTICAL)
 		helper = gui.guiHelper.BoxSizerHelper(self, sizer=mainSizer)
 
 		# Translators: Label of the search field in the lyrics search dialog.
-		self.queryField = helper.addLabeledControl(_("&Search:"), wx.TextCtrl)
+		self.queryField = helper.addLabeledControl(
+			_("&Search:"), wx.ComboBox, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER
+		)
 		self.queryField.Bind(wx.EVT_TEXT, self._onQueryTyped)
-
-		# Translators: Label above the list of search suggestions. The number of hits is appended in brackets.
-		self.suggestionsLabel = wx.StaticText(self, label=_("&Suggestions"))
-		self.suggestionsList = wx.ListBox(self, style=wx.LB_SINGLE)
-		# The static text is placed immediately before the list box, which is
-		# how Windows associates a label with a control for screen readers.
-		self.suggestionsList.SetName(_("Suggestions"))
+		self.queryField.Bind(wx.EVT_TEXT_ENTER, self._onAcceptCommand)
+		# Translators: Persistent search status, updated when results arrive.
+		self.suggestionsLabel = wx.StaticText(self, label=_("No search yet."))
 		helper.addItem(self.suggestionsLabel)
-		helper.addItem(self.suggestionsList, proportion=1, flag=wx.EXPAND)
-		self.suggestionsList.Bind(wx.EVT_LISTBOX_DCLICK, self._onAcceptCommand)
 
 		helper.addDialogDismissButtons(wx.OK | wx.CANCEL, separated=True)
 		self.Bind(wx.EVT_BUTTON, self._onAcceptCommand, id=wx.ID_OK)
@@ -106,45 +105,74 @@ class SearchDialog(wx.Dialog):
 		self._timer = wx.Timer(self)
 		self.Bind(wx.EVT_TIMER, self._onTimer, self._timer)
 		self._timer.Start(SEARCH_POLL_INTERVAL_MS)
+		wx.CallAfter(self._focusQuery)
+
+	def _focusQuery(self):
+		if self._alive:
+			self.queryField.SetFocus()
 
 	# -- search plumbing ---------------------------------------------------
 
 	def _onQueryTyped(self, event):
+		if self._updating_choices:
+			event.Skip()
+			return
+		selection = self.queryField.GetSelection()
+		if selection != wx.NOT_FOUND and self.queryField.GetString(selection) == self.queryField.GetValue():
+			# The text changed because a suggestion was picked, not because the
+			# user typed. Record it anyway: the shadow copy must never diverge
+			# from what the field shows, and moving _last_query along with it
+			# stops the timer from searching for the item label.
+			self._typed_query = self.queryField.GetValue()
+			self._last_query = self._typed_query.strip()
+			event.Skip()
+			return
+		self._typed_query = self.queryField.GetValue()
+		# Translators: Persistent status while suggestions are being fetched.
+		self.suggestionsLabel.SetLabel(_("Searching…") if self._typed_query.strip() else _("No search yet."))
+		self.Layout()
 		event.Skip()
 
 	def _onTimer(self, event):
-		query = self.queryField.GetValue().strip()
+		query = self._typed_query.strip()
 		if query == self._last_query:
 			return
+		log.debug("search query changed: %r", query)
 		self._last_query = query
+		self._generation += 1
+		generation = self._generation
 		if not query:
-			self._applyResults(query, [])
+			self._results = []
+			self._results_query = None
+			self._updateChoices()
+			# Translators: Persistent status before a search has been made.
+			self.suggestionsLabel.SetLabel(_("No search yet."))
+			self.Layout()
 			return
-		with self._search_lock:
-			if self._searching:
-				# A fetch is already running; the new text is picked up on the
-				# next timer tick.
-				return
-			self._searching = True
-		threading.Thread(target=self._searchWorker, args=(query,), daemon=True).start()
+		self._startSearch(query, generation)
 
-	def _searchWorker(self, query):
+	def _startSearch(self, query, generation):
+		if not self._alive or generation != self._generation:
+			return
+		threading.Thread(target=self._searchWorker, args=(query, generation), daemon=True).start()
+
+	def _searchWorker(self, query, generation):
 		"""Background fetch with a short delay so typing stays responsive."""
 		local = []
 		results = []
 		try:
 			time.sleep(SEARCH_DEBOUNCE_SECONDS)
-			if query != self._last_query:
+			if not self._alive or generation != self._generation:
 				# The user kept typing - this result is outdated.
+				log.debug("search discarded before fetch: %r", query)
 				return
-			# Local hits first: they are instant and they work without internet.
+			log.debug("search fetch started: %r", query)
+			# Include local hits in the final result batch.
 			try:
 				local = store.cache_hits(query)
 			except Exception:
 				log.exception("cache lookup failed")
 				local = []
-			if local:
-				self._postResults(query, list(local))
 			try:
 				results = providers.search(query)
 			except Exception:
@@ -152,50 +180,105 @@ class SearchDialog(wx.Dialog):
 				results = []
 			results = core.merge_results(results, local)
 		finally:
-			with self._search_lock:
-				self._searching = False
-		self._postResults(query, results)
+			log.debug("search fetch finished: %r", query)
+		if self._alive and generation == self._generation:
+			self._postResults(query, results, generation)
 
-	def _postResults(self, query, results):
+	def _postResults(self, query, results, generation):
 		if not self._alive:
 			return
 		try:
-			wx.CallAfter(self._applyResults, query, results)
+			wx.CallAfter(self._applyResults, query, results, generation)
 		except RuntimeError:
 			# The dialog was destroyed between the check and the call.
 			pass
 
-	def _applyResults(self, query, results):
-		if not self._alive or query != self._last_query:
+	def _applyResults(self, query, results, generation):
+		if (
+			not self._alive
+			or generation != self._generation
+			or query != self._last_query
+			or query != self._typed_query.strip()
+		):
+			log.debug("search results discarded: %r", query)
 			return
 		self._results = results or []
-		self._display = {}
-		display = []
-		for record in self._results:
-			label = core.record_label(record, offline_marker=_("offline"))
-			if label in self._display:
-				continue
-			self._display[label] = record
-			display.append(label)
-		self.suggestionsList.Set(display)
-		# Number of hits in the label: only one entry is visible at a time, so
-		# this is how the user knows how many suggestions exist.
-		self.suggestionsLabel.SetLabel(_("&Suggestions") + f" ({len(display)})")
+		self._results_query = query
+		log.debug("search results applied: %r, %d records", query, len(self._results))
+		self._updateChoices()
+		count = self.queryField.GetCount()
+		# Translators: Persistent and spoken number of search suggestions.
+		message = ngettext("{count} suggestion", "{count} suggestions", count).format(count=count)
+		self.suggestionsLabel.SetLabel(message)
 		self.Layout()
-		if display:
-			self.suggestionsList.SetSelection(0)
+		# Spoken once per completed search, i.e. after the debounce has elapsed
+		# and the user has stopped typing, so this cannot cut off the echo of a
+		# character. The label above carries the same text for the review cursor
+		# and for braille.
+		ui.message(message)
+
+	def _updateChoices(self):
+		selection = self.queryField.GetSelection()
+		selected_label = (
+			self.queryField.GetString(selection)
+			if selection != wx.NOT_FOUND
+			and self.queryField.GetString(selection) == self.queryField.GetValue()
+			else None
+		)
+		caret = self.queryField.GetInsertionPoint()
+		text_selection = self.queryField.GetTextSelection()
+		seen = set()
+		records: list[tuple[str, dict[str, object]]] = []
+		for record in self._results:
+			# Translators: Marker for a song already available offline.
+			label = core.record_label(record, offline_marker=_("offline"))
+			if label in seen:
+				continue
+			seen.add(label)
+			records.append((label, record))
+		# What the field should read after the rebuild:
+		# - the picked suggestion is still in the new list: keep exactly what the
+		#   field shows, so a rebuild never yanks the text out from under the
+		#   user while they are browsing;
+		# - the picked suggestion is gone: show the text the current results
+		#   belong to, never the stale item label as free text;
+		# - nothing is picked: same, the query the results belong to.
+		if selected_label is not None and selected_label in seen:
+			value = self.queryField.GetValue()
+		elif self._results_query is not None:
+			value = self._results_query
+		else:
+			value = self.queryField.GetValue()
+		self._updating_choices = True
+		try:
+			self.queryField.Clear()
+			for label, record in records:
+				self.queryField.Append(label, record)
+			if selected_label in seen:
+				self.queryField.SetSelection(
+					next(index for index, (label, _record) in enumerate(records) if label == selected_label)
+				)
+			elif self.queryField.GetValue() != value:
+				self.queryField.ChangeValue(value)
+			if text_selection[0] != text_selection[1]:
+				# Clear() dropped any active selection; restore the range, since
+				# otherwise the next keystroke appends instead of replacing.
+				self.queryField.SetTextSelection(*text_selection)
+			else:
+				self.queryField.SetInsertionPoint(caret)
+		finally:
+			self._updating_choices = False
 
 	# -- accepting ---------------------------------------------------------
 
 	def _resolveRecord(self):
-		selection = self.suggestionsList.GetStringSelection()
-		record = self._display.get(selection)
-		if record is not None:
-			return record
-		query = self.queryField.GetValue().strip()
+		selection = self.queryField.GetSelection()
+		if selection != wx.NOT_FOUND and self.queryField.GetString(selection) == self.queryField.GetValue():
+			return self.queryField.GetClientData(selection)
+		query = self._typed_query.strip()
 		if not query:
 			return None
-		if self._results:
+		if self._results and query == self._results_query:
 			return self._results[0]
 		artist, title = core.split_query(query)
 		return {"title": title, "artist": artist, "album": "", "duration": None}
@@ -793,7 +876,9 @@ class KaraokeFrame(wx.Frame):
 		removed, failed = store.clear()
 		if failed:
 			# Translators: Result message after deleting the cache; some files could not be removed.
-			message = _("Deleted {count} cached titles, {failed} failed.").format(count=removed, failed=failed)
+			message = _("Deleted {count} cached titles, {failed} failed.").format(
+				count=removed, failed=failed
+			)
 		else:
 			# Translators: Result message after deleting the cache.
 			message = _("Deleted {count} cached titles.").format(count=removed)
