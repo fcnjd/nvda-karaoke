@@ -1,6 +1,6 @@
 # Karaoke
 
-* Author: Julian Dreykorn, Hermes Agent
+* Author: Julian Dreykorn
 * NVDA compatibility: 2024.1 and later
 * License: GNU General Public License version 2
 
@@ -10,8 +10,14 @@ with a real menu bar and can scroll the text along with the music
 
 ## Opening the window
 
-* NVDA menu, Tools, "Karaoke..."
-* or press `NVDA+alt+k`
+Open the window from NVDA's menu: Tools, "Karaoke...".
+
+The add-on deliberately occupies no key combination of its own, because
+`NVDA+…` gestures are often already taken by other add-ons. To assign one,
+open NVDA's Input Gestures dialog (`NVDA+N`, Preferences, Input gestures),
+expand the "Karaoke" category and activate the command "Opens the Karaoke
+window for searching and displaying song lyrics", then press the keys you
+want.
 
 On first use the window opens the online search straight away. Use File,
 "Search online..." (`Ctrl+F`) at any time.

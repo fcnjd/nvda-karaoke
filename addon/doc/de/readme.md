@@ -1,6 +1,6 @@
 # Karaoke
 
-* Autor: Julian Dreykorn, Hermes Agent
+* Autor: Julian Dreykorn
 * NVDA-Kompatibilität: 2024.1 und neuer
 * Lizenz: GNU General Public License, Version 2
 
@@ -10,8 +10,14 @@ Lied mitlaufen lassen („Karaoke-Modus“).
 
 ## Fenster öffnen
 
-* NVDA-Menü, Werkzeuge, „Karaoke...“
-* oder `NVDA+Alt+K`
+Das Fenster öffnet sich über das NVDA-Menü: Werkzeuge, „Karaoke...“.
+
+Das Add-on belegt bewusst keine eigene Tastenkombination, weil
+`NVDA+…`-Gesten oft schon von anderen Add-ons verwendet werden. Zum Belegen
+das NVDA-Dialogfeld „Tastenbefehle“ öffnen (`NVDA+N`, Einstellungen,
+Tastenbefehle), die Kategorie „Karaoke“ aufklappen und den Befehl „Öffnet das
+Karaoke-Fenster zum Suchen und Anzeigen von Liedtexten“ aktivieren, dann die
+gewünschten Tasten drücken.
 
 Beim ersten Aufruf öffnet das Fenster direkt die Online-Suche. Jederzeit über
 Datei, „Online suchen...“ (`Strg+F`).
