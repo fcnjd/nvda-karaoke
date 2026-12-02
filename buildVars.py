@@ -32,15 +32,18 @@ of the song. Lyrics can be cached for offline use and saved as a plain text
 document.""",
 	),
 	# version
-	addon_version="1.0.0",
+	addon_version="1.0.1",
 	# Brief changelog for this version
 	# Translators: what's new content for the add-on version to be shown in the add-on store
 	addon_changelog=_(
-		"""Initial release: online lyric search and display, karaoke playback with
+		"""1.0.1: the add-on no longer occupies a key combination - the command
+"Opens the Karaoke window for searching and displaying song lyrics" can be
+assigned individually under Input gestures, category Karaoke.
+1.0.0: first release: online lyric search and display, karaoke playback with
 optional voice output, local offline cache and export as a text document.""",
 	),
 	# Author(s)
-	addon_author="Julian Dreykorn <dreykorn.julian@gmail.com>, Hermes Agent",
+	addon_author="Julian Dreykorn <dreykorn.julian@gmail.com>",
 	# URL for the add-on documentation support
 	addon_url=None,
 	# URL for the add-on repository where the source code can be found

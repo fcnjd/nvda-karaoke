@@ -98,10 +98,16 @@ document.""": """Songtexte im Internet suchen, in einem Fenster mit Menüleiste
 anzeigen und im Karaoke-Modus anhand der LRC-Zeitstempel des Liedes mitsingen.
 Liedtexte lassen sich für die Offline-Nutzung zwischenspeichern und als reine
 Textdatei speichern.""",
-	"""Initial release: online lyric search and display, karaoke playback with
-optional voice output, local offline cache and export as a text document.""": """Erste Version: Online-Suche und Anzeige von Liedtexten, Karaoke-Wiedergabe
-mit optionaler Sprachausgabe, lokaler Offline-Zwischenspeicher und Export als
-Textdokument.""",
+	"""1.0.1: the add-on no longer occupies a key combination - the command
+"Opens the Karaoke window for searching and displaying song lyrics" can be
+assigned individually under Input gestures, category Karaoke.
+1.0.0: first release: online lyric search and display, karaoke playback with
+optional voice output, local offline cache and export as a text document.""": """1.0.1: Das Add-on belegt keine eigene Tastenkombination mehr - der Befehl
+„Öffnet das Karaoke-Fenster zum Suchen und Anzeigen von Liedtexten“ lässt sich
+unter Tastenbefehle in der Kategorie Karaoke individuell zuweisen.
+1.0.0: Erste Version: Online-Suche und Anzeige von Liedtexten,
+Karaoke-Wiedergabe mit optionaler Sprachausgabe, lokaler
+Offline-Zwischenspeicher und Export als Textdokument.""",
 }
 
 HEADER = """msgid ""

@@ -67,7 +67,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# Translators: Description of the command that opens the Karaoke window.
 		description=_("Opens the Karaoke window for searching and displaying song lyrics"),
 		category=_("Karaoke"),
-		gesture="kb:NVDA+alt+k",
 	)
 	def script_openKaraoke(self, gesture):
 		self.openWindow()

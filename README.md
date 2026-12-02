@@ -12,13 +12,14 @@ removed and replaced by NVDA's wxPython GUI, NVDA's speech output and NVDA's
 tool menu/gesture/settings integration.
 
 * Add-on name: `karaoke`
-* Version: 1.0.0
+* Version: 1.0.1
 * Minimum NVDA version: 2024.1.0
 * Licence: GPL v2 or later
 
 ## Features
 
-* **Tools menu → Karaoke...** and the gesture **NVDA+alt+k** open the window.
+* **Tools menu → Karaoke...** opens the window. No key combination is bound
+  by default - assign one under Input gestures, category "Karaoke".
 * **Search** online (LRCLIB) with a live suggestion list; cached songs are
   mixed in and marked `· offline`.
 * **Two providers**, both key-less: the [lrcmux](https://lrcmux.dev)
@@ -66,7 +67,7 @@ tools (`msgfmt`) and [Markdown](https://pypi.org/project/Markdown/):
 python -m venv .venv && . .venv/bin/activate
 pip install scons markdown
 
-scons            # -> karaoke-1.0.0.nvda-addon
+scons            # -> karaoke-1.0.1.nvda-addon
 scons pot        # -> karaoke.pot (translation template)
 ```
 

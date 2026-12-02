@@ -5,7 +5,7 @@ für das Braille-Notizbuch, neu aufgesetzt als NVDA-Global-Plugin.
 
 ## 1. Was das Add-on tut
 
-* **NVDA-Menü → Werkzeuge → „Karaoke...“** oder **`NVDA+Alt+K`** öffnet ein
+* **NVDA-Menü → Werkzeuge → „Karaoke...“** öffnet ein
   eigenes Fenster mit richtiger Menüleiste (Datei / Karaoke / Text).
 * **Online-Suche** über LRCLIB mit Live-Vorschlagsliste; Treffer aus dem
   Zwischenspeicher werden eingemischt und mit `· Offline` gekennzeichnet.
@@ -58,7 +58,7 @@ tests/    test_core.py, test_translation.py, gui_smoke.py, live_providers.py, nv
 tools/    check_nvda_api.py, make_de_po.py
 ```
 
-Bauen: `scons` → `karaoke-1.0.0.nvda-addon` (SCons-AddonTemplate von NV Access).
+Bauen: `scons` → `karaoke-1.0.1.nvda-addon` (SCons-AddonTemplate von NV Access).
 
 ## 4. Verifikation — was tatsächlich gelaufen ist
 
@@ -98,8 +98,8 @@ Details:
 * **Das Add-on lief nicht in NVDA.** Dafür braucht es Windows mit NVDA; die
   Bauumgebung ist Linux/ARM. Damit sind unbedingt am Gerät zu prüfen:
   Ansage von Fenstertitel, Menüleiste und Textfeld durch NVDA,
-  Fokusverhalten beim Öffnen, Sprachausgabe im Karaoke-Modus, Braille-Ausgabe,
-  Einstellungs-Kategorie und die Gestik `NVDA+Alt+K`.
+  Fokusverhalten beim Öffnen, Sprachausgabe im Karaoke-Modus, Braille-Ausgabe
+  und Einstellungs-Kategorie.
 * `lastTestedNVDAVersion = 2026.3.1` im Manifest bedeutet: **statisch** gegen
   diesen Quellstand geprüft — nicht in NVDA ausgeführt. Nach dem ersten
   echten Test bitte auf die eigene NVDA-Version setzen.
@@ -113,10 +113,12 @@ Details:
 
 ## 6. Manueller Testplan in NVDA (kurz)
 
-1. `karaoke-1.0.0.nvda-addon` mit laufendem NVDA öffnen → installieren,
+1. `karaoke-1.0.1.nvda-addon` mit laufendem NVDA öffnen → installieren,
    NVDA neu starten.
 2. NVDA-Menü → **Werkzeuge**: Eintrag „Karaoke...“ muss angesagt werden.
    `Enter` öffnet das Fenster; erwartet: Ansage von Titel und Suchfeld.
+   (Tastenkombination optional selbst belegen: Einstellungen → Tastenbefehle →
+   Kategorie „Karaoke“.)
 3. Kurz tippen, z. B. `Creep` → Vorschlagsliste füllt sich, Beschriftung
    nennt die Trefferzahl. `Enter` → erwartet: „Geladen: Creep von Radiohead,
    N Zeilen.“
@@ -128,3 +130,38 @@ Details:
    öffnen → Wert ist erhalten.
 8. Ergebnis bitte zurückmelden; ich ziehe `lastTestedNVDAVersion` und etwaige
    Korrekturen nach.
+
+## 7. Auswertung des mitgeschickten NVDA-Logs (30.11.2026)
+
+Der Log-Ausschnitt enthält **18 Warnungen, keine Fehler**. Alle 18 sind vom
+Typ `utils._deprecate.module_getattr` und stammen **nicht** aus dem
+Karaoke-Add-on:
+
+| Zugriff | ersetzen durch |
+| --- | --- |
+| `braille.getFocusContextRegions` | `braille.regions.focus.getFocusContextRegions` |
+| `braille.getFocusRegions` | `braille.regions.focus.getFocusRegions` |
+| `braille.NVDAObjectRegion` | `braille.regions.NVDAObject.NVDAObjectRegion` |
+| `braille.positiveStateLabels` / `negativeStateLabels` / `roleLabels` | `braille.labels.*` |
+| `braille.TEXT_SEPARATOR` | `braille.constants.TEXT_SEPARATOR` |
+| `braille.NVDAObjectHasUsefulText` | `braille.regions.NVDAObject.NVDAObjectHasUsefulText` |
+
+Verursacher ist das Add-on **`brailleEssentials`** (Dateien
+`braille_terminal.py:191-194`, `objectpresentation.py:113-200`,
+`structuredbraillemode.py:369`); die Kette läuft über `homerView`,
+`goldenCursor` und `showSelectionWhenBrailleTetheredToReview`, die nur
+`nextHandler()` weiterreichen.
+
+Unser Add-on steht nur am Anfang der Kette: `karaoke/window.py:427`,
+`dialog.ShowModal()`. Das Öffnen des Suchdialogs erzeugt ein Fokus-Ereignis;
+NVDA baut daraufhin die Braille-Regionen auf, `brailleEssentials` hakt sich
+dort ein und greift auf die in dieser NVDA-Version verschobenen
+`braille.*`-Attribute zu. Ergebnis: Warnungen, kein Funktionsausfall.
+
+**Das Karaoke-Add-on selbst hat in diesem Log keinen Fehler erzeugt**, und
+der Suchdialog ist nachweislich aufgegangen — NVDA-Menü und Fenster
+funktionieren auf dem betroffenen Rechner also. Für die Ursache „geht hier
+nicht“ fehlt in dem Ausschnitt die entscheidende Stelle: er beginnt mitten in
+der Sitzung bei `10:24:04`. Benötigt wird der Log **ab NVDA-Start**
+(`%TEMP%\nvda.log`) bzw. die Zeilen mit `ERROR`/`CRITICAL`/`Traceback`.
+

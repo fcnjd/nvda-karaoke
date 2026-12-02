@@ -54,6 +54,12 @@ def main():
 		settings.KaraokeSettingsPanel in gui.settingsDialogs.NVDASettingsDialog.categoryClasses,
 	)
 	check("gesture script present", hasattr(plugin, "script_openKaraoke"))
+	metadata = getattr(plugin.script_openKaraoke, "__script_metadata__", None) or {}
+	check(
+		"no key combination is bound by default",
+		"gesture" not in metadata,
+		str(metadata),
+	)
 	import karaoke.window as karaoke_window
 
 	check(
