@@ -252,3 +252,44 @@ und mit gezeigtem Fenster die volle Suite (86/86).
 **Weiterhin nicht geprüft:** das Add-on lief nie in NVDA. Ansagen, Fokus,
 Braille-Verhalten und der 500-ms-Marker im echten NVDA stehen im manuellen
 Testplan (Abschnitt 6).
+
+## 10. Version 1.2.1 — Re-Sync bei Cursorbewegung
+
+Das b.note-Gegenstück ist der Routingtasten-Klick: Man zeigt auf die Zeile, die
+gerade gesungen wird, und die Karaoke-Uhr springt dorthin. Ein NVDA-Add-on kann
+Routingtasten nicht selbst abfangen — NVDA verarbeitet sie im Braille-Modul, das
+Add-on sieht nur das Ergebnis, den bewegten Cursor. 1.2.1 wertet deshalb genau
+das aus:
+
+* Neue Einstellung `resyncOnCursorMove` (Vorgabe: **an**), Kontrollkästchen
+  „Karaoke bei Cursorbewegung synchronisieren“ in der Kategorie „Karaoke“.
+  Sie wird beim Start des Mitlaufs neu aus `settings.conf()` gelesen.
+* Läuft Karaoke und die Einstellung ist an, richtet jede Cursorbewegung auf eine
+  getaktete Liedzeile die Uhr auf diese Zeile aus (Routingtasten, Pfeiltasten,
+  Mausklick). Auf Zeilen ohne Zeitstempel und bei gestopptem Karaoke passiert
+  nichts.
+* Cursor-Bewegungen, die das Add-on selbst verursacht (Wiederherstellung nach
+  dem Marker-Neuaufbau in `_setMarker`), lösen keinen Re-Sync aus.
+* `Ctrl+F9` bleibt als ausdrücklicher Befehl erhalten.
+
+### Verifikation 1.2.1
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `pytest tests/` | **24/24 grün** |
+| `tests/gui_smoke.py` (wxPython 4.2.4 unter Xvfb) | **97/97 grün** |
+| `ruff check` / `ruff format --check` | sauber |
+| `msgfmt -v` deutscher Katalog | 70 Einträge, keine fuzzy/obsolete |
+| `scons` → `karaoke-1.2.1.nvda-addon`, Manifest im Paket | `version = 1.2.1` |
+
+Zusätzlich vom Supervisor empirisch geprüft (nicht nur gelesen):
+`wx.TextCtrl.ShowPosition` und `SetStyle` bewegen den Einfügepunkt auf wxGTK
+**nicht** — die Karaoke-Hervorhebung kann also keine Nutzerbewegung vortäuschen.
+Und: nach dem Marker-Neuaufbau steht der Cursor unverändert auf derselben Zeile
+(auch wenn er auf der markierten Zeile selbst liegt und um die zwei Zeichen des
+Markers verschoben wird).
+
+**Weiterhin nicht geprüft:** echtes NVDA. Ob die Routingtasten auf den Fokus
+oder auf den Review-Cursor zeigen, hängt von NVDA's Braille-Kopplung ab; bei
+„Review“ sieht das Add-on die Bewegung nicht. Das ist der erste Punkt für den
+Test am Gerät.
