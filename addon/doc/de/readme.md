@@ -56,15 +56,19 @@ Zeitstempeln des Liedes. `Strg+F6` stoppt.
 
 * `Strg+F7` - Zeile wiederholen: springt eine Zeile zurück
 * `Strg+F8` - aktuelle Zeile vorlesen
-* `Strg+Umschalt+Rechts` - Text später (+0,5 s)
-* `Strg+Umschalt+Links` - Text früher (−0,5 s)
-* `Strg+Umschalt+0` - Zeitversatz zurücksetzen
+* `Strg+F9` - mit aktueller Zeile synchronisieren: während Karaoke läuft, den Cursor auf eine Zeile mit Zeitstempel setzen und die Karaoke-Uhr darauf ausrichten
 * `Strg+Umschalt+S` - automatisches Mitscrollen an/aus
 * `Strg+Umschalt+V` - Sprachausgabe beim Mitlauf an/aus
 
 Die Sprachausgabe beim Mitlauf ist standardmäßig aus, damit die Synthese das
 Mitscrollen nicht verzögert; jeder Menübefehl, der sie ändert, sagt den neuen
 Zustand an.
+
+Wenn die Quelle ein echtes Zeilenende liefert, zeigt Smart Skip die nächste
+Zeile schon beim Ende der vorherigen an. Liegt dieser Zeitpunkt mindestens
+500 ms vor ihrem Start, erscheint im Textfeld ein `█` vor der Zeile. Der
+Marker verschwindet innerhalb von 500 ms vor dem Zeilenstart oder beim
+Stoppen und wird nie in ein Dokument gespeichert.
 
 ## Menü „Text“
 
@@ -90,6 +94,9 @@ damit auch ohne Internet anzeigen und mitsingen.
 Cache-Ordner, Vorlesen der aktuellen Zeile beim Mitlauf, automatisches
 Mitscrollen und der Zeitversatz lassen sich in den NVDA-Einstellungen in der
 Kategorie „Karaoke“ ändern.
+Der Zeitversatz steht standardmäßig auf −1000 ms: Der Text erscheint eine
+Sekunde früher. Der Bereich reicht von −5000 bis +5000 ms; positive Werte
+verzögern den Text.
 
 ## Hinweise
 

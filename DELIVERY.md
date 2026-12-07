@@ -204,3 +204,51 @@ Enter auseinanderlaufen.
 * Der Hinweis „ohne Unterbrechung des Zeichen-Echos" hängt an NVDA's
   Sprachpriorität und ist auf Linux nicht messbar.
 
+## 9. Version 1.2.0 — Vorlauf, Smart Skip und Re-Sync vom b.note
+
+Übernommen aus der b.note-Karaoke-App (Stände 04.12. und 07.12.2026), ohne
+Geräte-Code:
+
+* **Vorlauf:** Standard jetzt **1 s früher** (`offsetMs = -1000`), einstellbar
+  in den NVDA-Einstellungen (Kategorie „Karaoke“), Bereich −5000 … +5000 ms.
+  Anders als auf dem Gerät gibt es **keine** Versatz-Menüpunkte und keine
+  Wertanzeige — der Versatz ist ein Einstellungswert. Beim Start des Mitlaufs
+  wird er erneut aus den Einstellungen gelesen, damit eine Änderung während
+  einer laufenden NVDA-Sitzung greift.
+* **Smart Skip:** Liefert die Quelle ein **echtes** Zeilenende (lrcmux), wird
+  die nächste Zeile schon ab dem Ende der Vorgängerzeile angezeigt; nur
+  aufgefüllte Enden (`end_filled`) verhalten sich wie bisher.
+* **Read-ahead-Marker:** Wird eine Zeile mindestens 500 ms vor ihrem Start
+  gezeigt, bekommt sie im Textfeld ein `█` vorangestellt. Der Marker steht nur
+  in der Anzeige, nie in `_doc_lines` oder im gespeicherten Dokument.
+* **Re-Sync:** Karaoke → „Synchronize to current line“ (`Ctrl+F9`) richtet die
+  Karaoke-Uhr auf die Zeile am Cursor aus — das Gegenstück zur Routingtaste
+  auf dem Gerät.
+
+Nebenbefund und mitbehoben: `wx.TextCtrl.PositionToXY(pos)` liefert
+`(result, column, line)`; die alten Aufrufstellen lasen die Spalte als
+Zeilennummer und adressierten damit in „aktuelle Zeile vorlesen“ und „Suchen“
+die falsche Zeile.
+
+### Verifikation 1.2.0
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `pytest tests/` | **24/24 grün** |
+| `tests/gui_smoke.py` (wxPython 4.2.4 unter Xvfb) | **86/86 grün** |
+| `tests/live_providers.py` (echte Netzanfragen) | **9/9 grün** |
+| `tools/check_nvda_api.py ~/nvda-src` (`release-2026.3.1`) | **16/16 Symbole belegt** |
+| `ruff check` / `ruff format --check` | sauber |
+| `scons` → `karaoke-1.2.0.nvda-addon`, Manifest im Paket | `version = 1.2.0`, `url = https://…` |
+
+Eine Segfault-Serie im Smoke-Test war ein **Harness**-Problem, kein Add-on-Fehler:
+Auf wxGTK zerstört das Stylen oder Neufüllen eines `wx.TextCtrl`, das nie
+angezeigt wurde, den GTK-Textpuffer; der Prozess stirbt später in einem
+unbeteiligten Aufruf. Der Test zeigt das Fenster deshalb jetzt vor dem
+Karaoke-Teil an — in NVDA ist das Fenster ohnehin sichtbar, wenn Karaoke läuft.
+Belegt über Bisektion: ohne den Marker-Abschnitt läuft der Test durch (76/76),
+und mit gezeigtem Fenster die volle Suite (86/86).
+
+**Weiterhin nicht geprüft:** das Add-on lief nie in NVDA. Ansagen, Fokus,
+Braille-Verhalten und der 500-ms-Marker im echten NVDA stehen im manuellen
+Testplan (Abschnitt 6).
