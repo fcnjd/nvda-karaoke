@@ -130,13 +130,40 @@ def main():
 	)
 
 	# -- karaoke state machine ---------------------------------------------
+	nvda_stub.spoken.clear()
 	frame._startKaraoke()
 	check("karaoke timer running", frame._timer.IsRunning())
+	check(
+		"start announced once in speech and status",
+		nvda_stub.spoken.count("Karaoke started.") == 1
+		and frame.GetStatusBar().GetStatusText() == "Karaoke started.",
+		nvda_stub.spoken,
+	)
 	frame._karaoke_start = time.monotonic() - 15.4
 	frame._karaoke_index = -2  # force a state change
 	frame._onTimer(None)
 	check("karaoke advanced to the second line", frame._karaoke_index == 1, frame._karaoke_index)
 	check("highlighted the matching paragraph", frame._highlighted_line == frame._karaoke_map[1]["line"])
+	check(
+		"caret follows current lyric line",
+		frame.text.GetInsertionPoint() == frame._lineBounds(frame._karaoke_map[1]["line"])[0],
+		frame.text.GetInsertionPoint(),
+	)
+	clock_after_follow = frame._karaoke_start
+	frame._onTimer(None)
+	check("own caret move does not resync clock", frame._karaoke_start == clock_after_follow)
+
+	# A routing key inside the line that is playing must not restart it -
+	# only pointing at a different line re-syncs, as on the b.note.
+	line_start = frame._lineBounds(frame._karaoke_map[1]["line"])[0]
+	frame.text.SetInsertionPoint(line_start + 3)
+	clock_inside_line = frame._karaoke_start
+	frame._onTimer(None)
+	check(
+		"pointer inside the running line does not restart it",
+		frame._karaoke_start == clock_inside_line,
+		frame._karaoke_index,
+	)
 
 	frame._onKaraokeRepeatCommand(None)
 	check("repeat line steps back", frame._karaoke_index == 0, frame._karaoke_index)
@@ -201,11 +228,31 @@ def main():
 	check(
 		"scrolling toggled", frame._scroll_during_playback is False and not frame._scrollMenuItem.IsChecked()
 	)
+	frame._karaoke_start = time.monotonic() - 15.4
+	frame._karaoke_index = -2
+	frame._onTimer(None)
+	check(
+		"caret follows line with scrolling disabled",
+		frame.text.GetInsertionPoint() == frame._lineBounds(6)[0],
+		frame.text.GetInsertionPoint(),
+	)
 	frame._onToggleScrollCommand(None)
 	frame._onToggleSpeakCommand(None)
 
+	frame._karaoke_speak = True
+	nvda_stub.spoken.clear()
 	frame._onKaraokeStopCommand(None)
 	check("karaoke stopped", not frame._karaoke_active and not frame._timer.IsRunning())
+	check(
+		"stop announced once without extra speech",
+		nvda_stub.spoken == ["Karaoke stopped."]
+		and frame.GetStatusBar().GetStatusText() == "Karaoke stopped.",
+		nvda_stub.spoken,
+	)
+	nvda_stub.spoken.clear()
+	frame._stopKaraoke()
+	check("stop without playback is silent", not nvda_stub.spoken, nvda_stub.spoken)
+	frame._karaoke_speak = False
 	check("highlight cleared", frame._highlighted_line is None)
 	frame.text.SetInsertionPoint(frame._lineBounds(5)[0])
 	clock_before_stopped = frame._karaoke_start
