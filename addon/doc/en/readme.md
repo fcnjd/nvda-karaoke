@@ -62,6 +62,12 @@ Voice output during playback is off by default so that the synthesiser does
 not slow the scrolling down; every menu command that changes it reports the
 new state.
 
+By default, moving the cursor to a timed lyric line while karaoke is running
+also synchronizes the karaoke clock to that line. This includes Braille routing
+keys, arrow keys and mouse clicks. Moving to a line without a timestamp does
+nothing. You can turn this off in Karaoke settings; `Ctrl+F9` remains available
+for manual synchronization.
+
 When a source provides a real end time, Smart Skip shows the next line as soon
 as the previous line ends. If this is at least 500 ms before the next line
 starts, a `█` marker appears before that line in the lyrics view. It disappears
@@ -90,8 +96,9 @@ sung along to - without any internet connection.
 ## Settings
 
 The cache folder, whether the current line is spoken during playback,
-whether the text scrolls automatically and the timing offset can be changed
-in NVDA's settings dialog, category "Karaoke".
+whether the text scrolls automatically, synchronization on cursor movement
+and the timing offset can be changed in NVDA's settings dialog, category
+"Karaoke".
 The timing offset defaults to −1000 ms, so the text appears one second early.
 It can be set from −5000 to +5000 ms; positive values delay the text.
 
