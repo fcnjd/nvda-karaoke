@@ -81,9 +81,6 @@ msgstr "aktuelle Zeile &vorlesen"
 msgid "Synchronize to current line"
 msgstr "Mit aktueller Zeile &synchronisieren"
 
-msgid "Voice during playback"
-msgstr "Sprachausgabe beim &Mitlauf"
-
 msgid "&Karaoke"
 msgstr "&Karaoke"
 
@@ -131,12 +128,6 @@ msgstr "Kein Liedtext geladen."
 
 msgid "Synchronized."
 msgstr "Synchronisiert."
-
-msgid "Voice output on."
-msgstr "Sprachausgabe an."
-
-msgid "Voice output off."
-msgstr "Sprachausgabe aus."
 
 msgid "No timestamps available for this title."
 msgstr "Für diesen Titel liegen keine Zeitstempel vor."
@@ -225,6 +216,7 @@ msgstr ""
 "Textdatei speichern."
 
 msgid ""
+"1.3.1: Voice output during playback is now controlled only in Karaoke settings.\n"
 "1.3.0: Smart Skip can be switched on or off in Karaoke settings. The cursor\n"
 "and visible view always follow the current line during playback. Updated NVDA\n"
 "APIs and tested with NVDA 2026.3.2.\n"
@@ -247,6 +239,7 @@ msgid ""
 "1.0.0: first release: online lyric search and display, karaoke playback with\n"
 "optional voice output, local offline cache and export as a text document."
 msgstr ""
+"1.3.1: Die Sprachausgabe beim Mitlauf wird jetzt nur noch in den Karaoke-Einstellungen gesteuert.\n"
 "1.3.0: Smart Skip lässt sich in den Karaoke-Einstellungen ein- und ausschalten.\n"
 "Cursor und sichtbarer Bereich folgen beim Mitlauf immer der aktuellen Zeile.\n"
 "NVDA-APIs aktualisiert und mit NVDA 2026.3.2 getestet.\n"

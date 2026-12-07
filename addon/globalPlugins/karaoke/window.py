@@ -344,9 +344,7 @@ class KaraokeFrame(wx.Frame):
 		self._setting_caret = False
 		self._smart_skip = bool(settings.conf().get("smartSkip", True))
 		self._resync_on_cursor_move = bool(settings.conf().get("resyncOnCursorMove", True))
-		# Karaoke does NOT read along by itself: speech output only on explicit
-		# request (menu item / its own key), otherwise the synthesis would slow
-		# the scrolling down.
+		# Speech output during playback is off by default to avoid slowing scrolling.
 		self._karaoke_speak = bool(settings.conf().get("speakDuringPlayback", False))
 
 		self._offset_ms = max(-5000, min(5000, int(settings.conf().get("offsetMs", -1000))))
@@ -364,8 +362,6 @@ class KaraokeFrame(wx.Frame):
 		self.Bind(wx.EVT_TIMER, self._onTimer, self._timer)
 		self.Bind(wx.EVT_CLOSE, self._onCloseCommand)
 		self.Bind(wx.EVT_WINDOW_DESTROY, self._onDestroyEvent, source=self)
-
-		self._updateKaraokeMenuChecks()
 
 	# -- construction ------------------------------------------------------
 
@@ -392,13 +388,6 @@ class KaraokeFrame(wx.Frame):
 			text = f"{label}\t{accelerator}" if accelerator else label
 			menuItem = menu.Append(wx.ID_ANY, text)
 			self.Bind(wx.EVT_MENU, handler, menuItem)
-
-	def _addCheckItem(self, menu, label, accelerator, checked, handler):
-		text = f"{label}\t{accelerator}" if accelerator else label
-		item = menu.AppendCheckItem(wx.ID_ANY, text)
-		item.Check(checked)
-		self.Bind(wx.EVT_MENU, handler, item)
-		return item
 
 	def _buildMenuBar(self):
 		menuBar = wx.MenuBar()
@@ -431,13 +420,6 @@ class KaraokeFrame(wx.Frame):
 				(_("Synchronize to current line"), "Ctrl+F9", self._onKaraokeSynchronizeCommand),
 			],
 		)
-		self._speakMenuItem = self._addCheckItem(
-			karaokeMenu,
-			_("Voice during playback"),
-			"Ctrl+Shift+V",
-			self._karaoke_speak,
-			self._onToggleSpeakCommand,
-		)
 		menuBar.Append(karaokeMenu, _("&Karaoke"))
 
 		textMenu = wx.Menu()
@@ -452,10 +434,6 @@ class KaraokeFrame(wx.Frame):
 		menuBar.Append(textMenu, _("&Text"))
 
 		self.SetMenuBar(menuBar)
-
-	def _updateKaraokeMenuChecks(self):
-		if getattr(self, "_speakMenuItem", None) is not None:
-			self._speakMenuItem.Check(self._karaoke_speak)
 
 	# -- showing and closing ----------------------------------------------
 
@@ -656,12 +634,6 @@ class KaraokeFrame(wx.Frame):
 					speak(_("Synchronized."))
 				return
 
-	def _onToggleSpeakCommand(self, event):
-		self._karaoke_speak = not self._karaoke_speak
-		settings.conf()["speakDuringPlayback"] = self._karaoke_speak
-		self._updateKaraokeMenuChecks()
-		speak(_("Voice output on.") if self._karaoke_speak else _("Voice output off."))
-
 	def _startKaraoke(self):
 		if not self._karaoke_map:
 			# Translators: Message shown when the current song has no timestamps.
@@ -674,6 +646,7 @@ class KaraokeFrame(wx.Frame):
 		self._offset_ms = max(-5000, min(5000, int(settings.conf().get("offsetMs", -1000))))
 		self._resync_on_cursor_move = bool(settings.conf().get("resyncOnCursorMove", True))
 		self._smart_skip = bool(settings.conf().get("smartSkip", True))
+		self._karaoke_speak = bool(settings.conf().get("speakDuringPlayback", False))
 		self._karaoke_active = True
 		self._karaoke_index = -1
 		self._highlighted_line = None
