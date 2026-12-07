@@ -35,6 +35,7 @@ def test_parse_lrc_assigns_starts_and_fills_ends():
 	assert lines[0]["end"] == 15300
 	assert lines[1]["end"] == 20000
 	assert lines[2]["end"] is None
+	assert [line.get("end_filled", False) for line in lines] == [True, True, False]
 
 
 def test_parse_lrc_strips_word_timestamps():
@@ -60,6 +61,8 @@ def test_normalize_lines_ms():
 	assert len(lines) == 2
 	assert lines[0]["end"] == 2500
 	assert lines[1]["start"] == 2500
+	assert lines[0]["end_filled"] is True
+	assert not lines[1].get("end_filled", False)
 
 
 def test_build_document_layout_and_karaoke_map():
@@ -77,6 +80,7 @@ def test_build_document_layout_and_karaoke_map():
 	assert len(doc_lines) == offset + 3
 	assert [entry["line"] for entry in karaoke_map] == [5, 6, 7]
 	assert karaoke_map[0]["text"] == "Line one"
+	assert karaoke_map[0]["end_filled"] is True
 
 
 def test_build_document_without_timestamps_has_empty_map():
@@ -103,6 +107,32 @@ def test_current_line_index():
 	assert core.current_line_index(_map, 1000) == 0
 	assert core.current_line_index(_map, 2999) == 1
 	assert core.current_line_index(_map, 10_000) == 2
+
+
+def test_smart_skip_uses_real_end_only():
+	lines = core.normalize_lines(
+		[
+			{"text": "A", "start": 1000, "end": 1500},
+			{"text": "B", "start": 3000, "end": None},
+			{"text": "C", "start": 5000, "end": None},
+		]
+	)
+	_doc, karaoke_map, _offset = core.build_document("T", "A", lines=lines)
+	assert core.current_line_index(karaoke_map, 1499) == 0
+	assert core.current_line_index(karaoke_map, 1500) == 1
+	assert core.is_read_ahead(karaoke_map[1], 1500)
+	assert not core.is_read_ahead(karaoke_map[1], 3000)
+	assert core.current_line_index(karaoke_map, 4999) == 1
+	assert core.current_line_index(karaoke_map, 5000) == 2
+
+
+def test_smart_skip_ignores_invalid_or_late_ends():
+	for end in (500, 3500):
+		karaoke_map = [
+			{"start": 1000, "end": end, "end_filled": False},
+			{"start": 3000},
+		]
+		assert core.current_line_index(karaoke_map, 2000) == 0
 
 
 def test_format_duration():

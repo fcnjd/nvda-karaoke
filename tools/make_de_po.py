@@ -36,9 +36,7 @@ GERMAN = {
 	"Stop": "Sto&pp",
 	"Repeat line": "Zeile &wiederholen",
 	"Read current line": "aktuelle Zeile &vorlesen",
-	"Text later (+0.5 s)": "Text &später (+0,5 s)",
-	"Text earlier (-0.5 s)": "Text &früher (-0,5 s)",
-	"Reset timing offset": "Zeitversatz &zurücksetzen",
+	"Synchronize to current line": "Mit aktueller Zeile &synchronisieren",
 	"Scroll the lyrics": "&Mitscrollen",
 	"Voice during playback": "Sprachausgabe beim &Mitlauf",
 	"&Text": "&Text",
@@ -58,9 +56,7 @@ GERMAN = {
 	"unknown artist": "unbekannter Interpret",
 	"Karaoke stopped.": "Karaoke gestoppt.",
 	"No lyrics loaded.": "Kein Liedtext geladen.",
-	"Text later.": "Text später.",
-	"Text earlier.": "Text früher.",
-	"Timing offset reset.": "Zeitversatz zurückgesetzt.",
+	"Synchronized.": "Synchronisiert.",
 	"Scrolling on.": "Mitscrollen an.",
 	"Scrolling off.": "Mitscrollen aus.",
 	"Voice output on.": "Sprachausgabe an.",
@@ -109,7 +105,10 @@ unter Tastenbefehle in der Kategorie Karaoke individuell zuweisen.
 1.0.0: Erste Version: Online-Suche und Anzeige von Liedtexten,
 Karaoke-Wiedergabe mit optionaler Sprachausgabe, lokaler
 Offline-Zwischenspeicher und Export als Textdokument.""",
-	"""1.1.0: the search field is now an editable combo box. Type your query and
+	"""1.2.0: karaoke timing now defaults to a one-second lead in settings. Smart Skip
+shows the next line after a real line end, with a marker during longer gaps.
+Ctrl+F9 synchronizes playback to the lyric line at the cursor.
+1.1.0: the search field is now an editable combo box. Type your query and
 the suggestions appear in the same control, browse them with the up and down
 arrow keys, and press Enter to load the selected song or the text you typed. A
 persistent status line reports the number of suggestions. This also fixes
@@ -119,7 +118,11 @@ earlier request was still running.
 "Opens the Karaoke window for searching and displaying song lyrics" can be
 assigned individually under Input gestures, category Karaoke.
 1.0.0: first release: online lyric search and display, karaoke playback with
-optional voice output, local offline cache and export as a text document.""": """1.1.0: Das Suchfeld ist jetzt ein editierbares Kombinationsfeld. Sie tippen
+optional voice output, local offline cache and export as a text document.""": """1.2.0: Die Karaoke-Zeitsteuerung hat in den Einstellungen jetzt standardmäßig
+eine Sekunde Vorlauf. Smart Skip zeigt die nächste Zeile nach einem echten
+Zeilenende an; bei längeren Pausen erscheint ein Marker. Mit Strg+F9 wird der
+Mitlauf auf die Zeile am Cursor synchronisiert.
+1.1.0: Das Suchfeld ist jetzt ein editierbares Kombinationsfeld. Sie tippen
 Ihre Suche, und die Vorschläge erscheinen im selben Feld; mit Pfeil auf und ab
 durchlaufen Sie sie, und mit Enter laden Sie den gewählten Titel oder den
 eingetippten Text. Eine dauerhafte Statuszeile nennt die Zahl der Vorschläge.
