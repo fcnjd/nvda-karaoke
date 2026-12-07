@@ -113,6 +113,12 @@ def main():
 		and all("Smart Skip" not in label for label in karaoke_labels),
 		karaoke_labels,
 	)
+	check(
+		"voice during playback has no menu item",
+		not hasattr(frame, "_speakMenuItem")
+		and all("Voice during playback" not in label for label in karaoke_labels),
+		karaoke_labels,
+	)
 	check("text area accessible name", frame.text.GetName() == "Lyrics", frame.text.GetName())
 
 	# -- displaying a document --------------------------------------------
@@ -232,10 +238,6 @@ def main():
 	frame._onTimer(None)
 	check("cursor resync is silent while voice is off", not nvda_stub.spoken, nvda_stub.spoken)
 
-	frame._onToggleSpeakCommand(None)
-	check("voice during playback toggled", frame._karaoke_speak is True and frame._speakMenuItem.IsChecked())
-	frame._onToggleSpeakCommand(None)
-
 	frame._karaoke_speak = True
 	nvda_stub.spoken.clear()
 	frame._onKaraokeStopCommand(None)
@@ -265,6 +267,14 @@ def main():
 	check("offset re-read when karaoke starts", frame._offset_ms == 1500, frame._offset_ms)
 	frame._onKaraokeStopCommand(None)
 	settings.conf()["offsetMs"] = -1000
+	initial_speak = settings.conf().get("speakDuringPlayback", False)
+	settings.conf()["speakDuringPlayback"] = True
+	frame._startKaraoke()
+	check("voice during playback re-read on start", frame._karaoke_speak is True)
+	frame._stopKaraoke()
+	settings.conf()["speakDuringPlayback"] = initial_speak
+	# Leave no trace for the checks that follow.
+	frame._karaoke_speak = bool(initial_speak)
 
 	# A real end gives a gap in which the next line is displayed early.
 	gap_result = dict(
@@ -582,6 +592,11 @@ def main():
 	check("settings panel default lead", panel.offsetSpin.GetValue() == -1000)
 	check("settings panel cursor resync default", panel.resyncCheckBox.GetValue() is True)
 	check("settings panel Smart Skip default", panel.smartSkipCheckBox.GetValue() is True)
+	check(
+		"settings panel voice during playback default off",
+		settings.confspec["speakDuringPlayback"] == "boolean(default=False)"
+		and panel.speakCheckBox.GetValue() is False,
+	)
 	check("settings panel has no following checkbox", hasattr(panel, "scrollCheckBox") is False)
 	check("settings panel limits", panel.offsetSpin.GetMin() == -5000 and panel.offsetSpin.GetMax() == 5000)
 	panel.cacheDirectoryEdit.SetValue(str(tmp / "chosen"))
