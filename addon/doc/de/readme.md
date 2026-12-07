@@ -64,6 +64,12 @@ Die Sprachausgabe beim Mitlauf ist standardmäßig aus, damit die Synthese das
 Mitscrollen nicht verzögert; jeder Menübefehl, der sie ändert, sagt den neuen
 Zustand an.
 
+Standardmäßig richtet jede Cursorbewegung auf eine Liedzeile mit Zeitstempel
+während des Mitlaufs die Karaoke-Uhr auf diese Zeile aus. Das gilt auch für
+Braille-Routingtasten, Pfeiltasten und Mausklicks. Auf Zeilen ohne Zeitstempel
+passiert nichts. In den Karaoke-Einstellungen lässt sich dies abschalten;
+`Strg+F9` bleibt als ausdrücklicher Befehl verfügbar.
+
 Wenn die Quelle ein echtes Zeilenende liefert, zeigt Smart Skip die nächste
 Zeile schon beim Ende der vorherigen an. Liegt dieser Zeitpunkt mindestens
 500 ms vor ihrem Start, erscheint im Textfeld ein `█` vor der Zeile. Der
@@ -92,8 +98,8 @@ damit auch ohne Internet anzeigen und mitsingen.
 ## Einstellungen
 
 Cache-Ordner, Vorlesen der aktuellen Zeile beim Mitlauf, automatisches
-Mitscrollen und der Zeitversatz lassen sich in den NVDA-Einstellungen in der
-Kategorie „Karaoke“ ändern.
+Mitscrollen, Synchronisieren bei Cursorbewegung und der Zeitversatz lassen
+sich in den NVDA-Einstellungen in der Kategorie „Karaoke“ ändern.
 Der Zeitversatz steht standardmäßig auf −1000 ms: Der Text erscheint eine
 Sekunde früher. Der Bereich reicht von −5000 bis +5000 ms; positive Werte
 verzögern den Text.
