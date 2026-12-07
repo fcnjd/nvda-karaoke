@@ -54,15 +54,19 @@ song. `Ctrl+F6` stops it.
 
 * `Ctrl+F7` - repeat line: steps one line back so it is played again
 * `Ctrl+F8` - read current line: speaks the line that is currently highlighted
-* `Ctrl+Shift+Right` - text later (+0.5 s)
-* `Ctrl+Shift+Left` - text earlier (-0.5 s)
-* `Ctrl+Shift+0` - reset the timing offset
+* `Ctrl+F9` - synchronize to current line: while karaoke is running, place the cursor on a timed lyric line and align the karaoke clock to it
 * `Ctrl+Shift+S` - switch automatic scrolling on/off
 * `Ctrl+Shift+V` - switch voice output during playback on/off
 
 Voice output during playback is off by default so that the synthesiser does
 not slow the scrolling down; every menu command that changes it reports the
 new state.
+
+When a source provides a real end time, Smart Skip shows the next line as soon
+as the previous line ends. If this is at least 500 ms before the next line
+starts, a `█` marker appears before that line in the lyrics view. It disappears
+within 500 ms of the line's start or when karaoke stops. The marker is never
+saved in a document.
 
 ## Text menu
 
@@ -88,6 +92,8 @@ sung along to - without any internet connection.
 The cache folder, whether the current line is spoken during playback,
 whether the text scrolls automatically and the timing offset can be changed
 in NVDA's settings dialog, category "Karaoke".
+The timing offset defaults to −1000 ms, so the text appears one second early.
+It can be set from −5000 to +5000 ms; positive values delay the text.
 
 ## Notes
 
