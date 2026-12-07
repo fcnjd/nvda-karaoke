@@ -1,8 +1,7 @@
 # Publishing in the NVDA Add-on Store
 
 Status: 07.12.2026. Everything needed for the submission is prepared here except
-the steps that need Julian's explicit go-ahead (creating the release, submitting
-the issue form).
+the steps that need Julian's explicit go-ahead (filling in the issue form).
 
 ## How the store works
 
@@ -18,11 +17,14 @@ the issue form).
    NVDA API versions). If everything passes it is merged automatically and the
    version appears in the store shortly after.
 
-## Values for the submission form (karaoke 1.2.0)
+## Values for the submission form
 
-* **Submission name:** `karaoke 1.2.0`
+Use the **newest** release — `v1.2.1` supersedes `v1.2.0`, which was published
+only so it could be tested.
+
+* **Submission name:** `karaoke 1.2.1`
 * **Add-on package URL (download):**
-  `https://github.com/fcnjd/nvda-karaoke/releases/download/v1.2.0/karaoke-1.2.0.nvda-addon`
+  `https://github.com/fcnjd/nvda-karaoke/releases/download/v1.2.1/karaoke-1.2.1.nvda-addon`
   (must start with `https://` and end with `.nvda-addon` — it does.)
 * **Source URL:** `https://github.com/fcnjd/nvda-karaoke`
 * **Publisher:** GitHub user `fcnjd`
@@ -30,33 +32,33 @@ the issue form).
 * **License name:** `GPL v2`
 * **License URL:** `https://www.gnu.org/licenses/gpl-2.0.html`
 
+## Already done
+
+* Add-on repository is public: `https://github.com/fcnjd/nvda-karaoke`.
+* Release `v1.2.1` exists with the `.nvda-addon` asset; the asset was fetched
+  back and compared byte for byte (`sha256 6efb799102dbfabfc1071e50ebfb0085…`).
+* Packaged manifest checked: `version = 1.2.1`, `url = https://…` (the store
+  rejects `url = None`).
+* Version format, `https://` URLs and both NVDA API versions
+  (`minimumNVDAVersion = 2024.1.0`, `lastTestedNVDAVersion = 2026.3.1`) are
+  present and non-experimental in the store's `nvdaAPIVersions.json`.
+
 ## Steps that still need a go-ahead
 
-1. **Create the release** (public — needs approval):
-   ```bash
-   cd ~/karaoke-nvda
-   git push origin main
-   git tag v1.2.0
-   git push origin v1.2.0
-   gh release create v1.2.0 karaoke-1.2.0.nvda-addon \
-     --title "Karaoke 1.2.0" --notes-file <changelog>
-   ```
-   Afterwards fetch the asset once and compare `sha256sum`.
-2. **Fill in the submission form** (needs approval) — values above.
-3. **Wait for publisher approval** (up to 2 weeks) and watch the issue/PR until
+1. **Fill in the submission form** — values above. This creates the PR against
+   `nvaccess/addon-datastore`.
+2. **Wait for publisher approval** (up to 2 weeks) and watch the issue/PR until
    it is closed.
 
 ## Known open points
 
 * **The add-on has never run inside NVDA.** That is the biggest gap before a
-  submission: manifest, announcements, focus and braille behaviour should be
-  checked on a real NVDA first. Submitting before that means pre-empting the
-  reviewers' feedback.
-* `lastTestedNVDAVersion = 2026.3.1` is a valid, non-experimental API version
-  (present in the store's `nvdaAPIVersions.json`) and has been checked
-  statically against the source tag `release-2026.3.1` — but not executed in
-  NVDA. The latest stable API version in the store is `2026.3.2`.
+  submission: manifest, announcements, focus, braille behaviour and — new in
+  1.2.1 — whether the braille routing keys move a cursor the add-on can see.
+  Submitting before that means pre-empting the reviewers' feedback.
+* `lastTestedNVDAVersion = 2026.3.1` is checked statically against the source
+  tag `release-2026.3.1`, **not** executed. The latest stable API version in the
+  store is `2026.3.2`; a static re-check against it would be cheap and would
+  remove a likely reviewer question.
 * `minimumNVDAVersion = 2024.1.0` is valid (≥ 2019.1).
 * Manifest `updateChannel = None` means "stable" in the store — correct here.
-* The store rejects add-ons with `url = None`; `buildVars.py` sets a real
-  `https://` URL and the packaged manifest carries it (checked at build time).
