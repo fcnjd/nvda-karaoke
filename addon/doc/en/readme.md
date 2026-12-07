@@ -1,7 +1,7 @@
 # Karaoke
 
 * Author: Julian Dreykorn
-* NVDA compatibility: 2024.1 and later
+* NVDA compatibility: 2024.1 through 2026.3.2 (last tested)
 * License: GNU General Public License version 2
 
 The Karaoke add-on searches song lyrics online, displays them in a window
@@ -48,16 +48,15 @@ title (that is, whether timestamps are available).
 
 ## Karaoke mode
 
-Press `Ctrl+F5` (Karaoke, Start) to start the sing-along. The cursor moves to
-the start of each current lyric line, so the Braille display follows the song.
-The line is highlighted and, when automatic scrolling is on, scrolled into view.
-The text follows the timestamps of the song. `Ctrl+F6` stops it. NVDA announces
+Press `Ctrl+F5` (Karaoke, Start) to start the sing-along. The cursor and visible
+view always follow each lyric line, so the Braille display follows the song.
+The text follows the timestamps of the song. `Ctrl+F6` stops the sing-along and
+leaves the cursor in place for free reading. NVDA announces
 when karaoke starts and stops.
 
 * `Ctrl+F7` - repeat line: steps one line back so it is played again
 * `Ctrl+F8` - read current line: speaks the line that is currently highlighted
 * `Ctrl+F9` - synchronize to current line: while karaoke is running, place the cursor on a timed lyric line and align the karaoke clock to it
-* `Ctrl+Shift+S` - switch automatic scrolling on/off
 * `Ctrl+Shift+V` - switch voice output during playback on/off
 
 Voice output during playback is off by default so that the synthesiser does
@@ -74,7 +73,9 @@ When a source provides a real end time, Smart Skip shows the next line as soon
 as the previous line ends. If this is at least 500 ms before the next line
 starts, a `█` marker appears before that line in the lyrics view. It disappears
 within 500 ms of the line's start or when karaoke stops. The marker is never
-saved in a document.
+saved in a document. Smart Skip is on by default and can be switched off in
+Karaoke settings. With it off, each line appears only at its own start
+time, and no read-ahead marker appears.
 
 ## Text menu
 
@@ -98,8 +99,8 @@ sung along to - without any internet connection.
 ## Settings
 
 The cache folder, whether the current line is spoken during playback,
-whether the text scrolls automatically, synchronization on cursor movement
-and the timing offset can be changed in NVDA's settings dialog, category
+Smart Skip, synchronization on cursor movement and the timing offset can be
+changed in NVDA's settings dialog, category
 "Karaoke".
 The timing offset defaults to −1000 ms, so the text appears one second early.
 It can be set from −5000 to +5000 ms; positive values delay the text.

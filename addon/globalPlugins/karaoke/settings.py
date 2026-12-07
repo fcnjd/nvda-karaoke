@@ -4,11 +4,11 @@ import os
 
 import addonHandler
 import config
-import globalVars
 import gui
 import gui.guiHelper
 import gui.nvdaControls
 import gui.settingsDialogs
+import NVDAState
 import wx
 
 addonHandler.initTranslation()
@@ -18,6 +18,8 @@ CONF_SECTION = "karaoke"
 confspec = {
 	"cacheDirectory": 'string(default="")',
 	"speakDuringPlayback": "boolean(default=False)",
+	"smartSkip": "boolean(default=True)",
+	# No longer used; keep it so existing profiles load without validation warnings.
 	"scrollDuringPlayback": "boolean(default=True)",
 	"resyncOnCursorMove": "boolean(default=True)",
 	"offsetMs": "integer(default=-1000, min=-5000, max=5000)",
@@ -42,9 +44,7 @@ def conf():
 
 def defaultCacheDirectory():
 	"""Default cache folder: ``<NVDA configuration>/karaoke/cache``."""
-	base = getattr(globalVars.appArgs, "configPath", None)
-	if not base:
-		base = os.path.join(os.path.expanduser("~"), ".karaoke-nvda")
+	base = NVDAState.WritePaths.configDir
 	return os.path.join(base, "karaoke", "cache")
 
 
@@ -77,14 +77,14 @@ class KaraokeSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		)
 		self.speakCheckBox.SetValue(bool(conf().get("speakDuringPlayback")))
 
-		self.scrollCheckBox = helper.addItem(
+		self.smartSkipCheckBox = helper.addItem(
 			wx.CheckBox(
 				self,
-				# Translators: Label of a check box; when checked the lyrics view scrolls along during playback.
-				label=_("&Scroll the lyrics automatically during karaoke playback"),
+				# Translators: Label of a check box; show the next lyric line when the previous line ends.
+				label=_("&Smart Skip during karaoke playback"),
 			),
 		)
-		self.scrollCheckBox.SetValue(bool(conf().get("scrollDuringPlayback")))
+		self.smartSkipCheckBox.SetValue(bool(conf().get("smartSkip", True)))
 
 		self.resyncCheckBox = helper.addItem(
 			wx.CheckBox(
@@ -108,6 +108,6 @@ class KaraokeSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		section = conf()
 		section["cacheDirectory"] = self.cacheDirectoryEdit.GetValue().strip()
 		section["speakDuringPlayback"] = bool(self.speakCheckBox.GetValue())
-		section["scrollDuringPlayback"] = bool(self.scrollCheckBox.GetValue())
+		section["smartSkip"] = bool(self.smartSkipCheckBox.GetValue())
 		section["resyncOnCursorMove"] = bool(self.resyncCheckBox.GetValue())
 		section["offsetMs"] = int(self.offsetSpin.GetValue())
