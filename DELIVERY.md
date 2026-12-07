@@ -405,3 +405,39 @@ beweist (das tun „marker keeps cursor paragraph“ und „marker keeps highlig
 Windows anders aus? Dort ist das Textfeld ein natives Edit-Control, der
 GTK-Textpuffer-Fehler sollte nicht auftreten — das ist eine begründete Annahme,
 kein Beleg. Ebenso offen: Re-Sync bei Braille-Kopplung auf den Review-Cursor.
+
+## 13. Version 1.3.1 — Sprachausgabe nur noch in den Einstellungen
+
+Julians Entscheidung nach dem 1.3.0-Test: die letzte Doppelung entfernen.
+„Voice during playback“ lebt jetzt ausschließlich als Kontrollkästchen in den
+Karaoke-Einstellungen.
+
+* Menüpunkt, `Ctrl+Shift+V`, `_onToggleSpeakCommand` und die Ansagen
+  „Voice output on./off.“ entfernt; ebenso die danach unbenutzten Helfer
+  `_addCheckItem` und `_updateKaraokeMenuChecks` samt Aufrufstellen. Das
+  Karaoke-Menü enthält nur noch Befehle.
+* **Folgewirkung behoben:** `_karaoke_speak` wurde bisher nur im Konstruktor
+  gelesen — als Menüpunkt fiel das nicht auf. Jetzt wird der Wert beim Start des
+  Mitlaufs neu gelesen, wie Versatz, Re-Sync und Smart Skip; eine Änderung in den
+  Einstellungen wirkt ab dem nächsten Start ohne NVDA-Neustart.
+* Doku (en/de-readme) ohne die `Ctrl+Shift+V`-Zeile, mit Verweis auf die
+  Einstellungen; deutscher Katalog neu erzeugt, keine verwaisten Einträge.
+
+### Verifikation 1.3.1
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `pytest tests/` | **24/24 grün** |
+| `tests/gui_smoke.py` (Xvfb, `PYTHONFAULTHANDLER=1`) | **116/116 grün**, kein Absturz |
+| `ruff check` / `ruff format --check` | sauber |
+| NVDA-API-Prüfer gegen `release-2026.3.2` | **16/16 vorhanden** |
+| `msgfmt -c` deutscher Katalog | sauber, 65 übersetzte Einträge |
+| `scons` → `karaoke-1.3.1.nvda-addon`, Manifest im Paket | `version = 1.3.1`, `lastTestedNVDAVersion = 2026.3.2` |
+| Release-Asset zurückgeladen und verglichen | byte-identisch, `sha256 2cffca66…78ff` |
+
+Neue Prüfungen: kein Sprach-Menüpunkt (per Attribut **und** per Menütitel),
+Vorgabe des Kästchens aus, und „Sprachausgabe beim Start neu gelesen“. Das
+unabhängige Review hat bestätigt, dass die letzte Prüfung wirklich ausschlägt,
+wenn die Neulese-Zeile fehlt.
+
+**Offen (nur am Gerät):** wie bisher echtes NVDA-Verhalten (kein Windows hier).
