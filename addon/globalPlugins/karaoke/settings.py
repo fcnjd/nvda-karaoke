@@ -19,6 +19,7 @@ confspec = {
 	"cacheDirectory": 'string(default="")',
 	"speakDuringPlayback": "boolean(default=False)",
 	"scrollDuringPlayback": "boolean(default=True)",
+	"resyncOnCursorMove": "boolean(default=True)",
 	"offsetMs": "integer(default=-1000, min=-5000, max=5000)",
 }
 
@@ -85,6 +86,15 @@ class KaraokeSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		)
 		self.scrollCheckBox.SetValue(bool(conf().get("scrollDuringPlayback")))
 
+		self.resyncCheckBox = helper.addItem(
+			wx.CheckBox(
+				self,
+				# Translators: Label of a check box; moving the lyrics cursor aligns the karaoke clock.
+				label=_("&Synchronize karaoke when the cursor moves"),
+			),
+		)
+		self.resyncCheckBox.SetValue(bool(conf().get("resyncOnCursorMove", True)))
+
 		self.offsetSpin = helper.addLabeledControl(
 			# Translators: Label of a spin control for the karaoke timing offset in milliseconds.
 			_("Timing &offset (milliseconds):"),
@@ -99,4 +109,5 @@ class KaraokeSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		section["cacheDirectory"] = self.cacheDirectoryEdit.GetValue().strip()
 		section["speakDuringPlayback"] = bool(self.speakCheckBox.GetValue())
 		section["scrollDuringPlayback"] = bool(self.scrollCheckBox.GetValue())
+		section["resyncOnCursorMove"] = bool(self.resyncCheckBox.GetValue())
 		section["offsetMs"] = int(self.offsetSpin.GetValue())
