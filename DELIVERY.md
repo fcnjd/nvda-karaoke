@@ -293,3 +293,53 @@ Markers verschoben wird).
 oder auf den Review-Cursor zeigen, hängt von NVDA's Braille-Kopplung ab; bei
 „Review“ sieht das Add-on die Bewegung nicht. Das ist der erste Punkt für den
 Test am Gerät.
+
+## 11. Version 1.2.2 — Cursor folgt der Zeile, Start/Stopp-Meldung
+
+Julians Test in echtem NVDA zu 1.2.1: „Der Karaokemodus scheint nichts zu
+bewegen, Cursor bleibt an seiner Stelle“ — und es fehlte jede Rückmeldung, ob
+Start bzw. Stopp ausgelöst wurde.
+
+Ursache, am Quelltext belegt: `_karaoke_step` der b.note-App ruft bei jedem
+Zeilenwechsel `_goto_line(...)` → `editor.set_caret_on_paragraph(...)` und
+zeichnet danach die Braillezeile neu. Das Add-on setzte nur `_highlightLine()`
+— Hintergrundfarbe und Bildlauf, für einen Braille-Leser unsichtbar. Der Cursor
+ist die einzige Größe, die eine Braillezeile mitführt.
+
+* `_moveCaretToLine()` setzt den Einfügepunkt bei jedem Zeilenwechsel auf den
+  Anfang der laufenden Liedzeile. Unbedingt, auch bei ausgeschaltetem
+  `scrollDuringPlayback` (das steuert weiterhin nur den sichtbaren Bildlauf).
+  Trägt die Zeile den Vorlauf-Marker, wird Spalte 2 gewählt, also der echte
+  Liedtextanfang hinter „█ “.
+* Der eigene Cursorzug setzt die Schutzflagge und zieht `_last_caret_position`
+  nach; die Re-Sync-Erkennung aus 1.2.1 bleibt unverändert wirksam.
+* `_pointsAtOtherLine()` übernimmt die Schutzregel der Vorlage: Ein Zeigen
+  **innerhalb** der laufenden Zeile startet sie nicht neu, nur eine andere Zeile
+  synchronisiert. `Ctrl+F9` richtet weiterhin ausdrücklich aus, auch auf
+  derselben Zeile.
+* `_startKaraoke` meldet „Karaoke started.“, `_stopKaraoke` meldet
+  „Karaoke stopped.“ — je einmal als UI-Meldung **und** Statuszeile, und nur
+  bei einem echten Übergang (Fenster schließen oder Neuladen melden nichts).
+  Die bisherige zweite Sprachausgabe in `_onKaraokeStopCommand` entfällt.
+
+### Verifikation 1.2.2
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `pytest tests/` | **24/24 grün** |
+| `tests/gui_smoke.py` (Xvfb) | **104/104 grün** |
+| `ruff check` / `ruff format --check` | sauber |
+| `msgfmt -c` deutscher Katalog | sauber, keine fuzzy/obsolete |
+| `scons` → `karaoke-1.2.2.nvda-addon`, Manifest im Paket | `version = 1.2.2` |
+| Release-Asset zurückgeladen und verglichen | byte-identisch, `sha256 fbbf0bdb…731d` |
+
+Neue Prüfungen im GUI-Smoke: Cursor folgt der Zeile, eigener Cursorzug
+synchronisiert nicht, Zeigen innerhalb der laufenden Zeile startet sie nicht
+neu, Cursor folgt auch bei ausgeschaltetem Mitscrollen, Start genau einmal
+gemeldet, Stopp genau einmal ohne zusätzliche Sprachausgabe, Stopp ohne
+laufenden Mitlauf bleibt still.
+
+**Weiterhin nicht geprüft (kein Windows hier):** ob NVDAs Braillezeile einem
+programmatischen Cursorzug in einem schreibgeschützten Textfeld folgt — genau
+das ist der Kern dieser Version — und ob die Routingtasten auf den Fokus oder
+den Review-Cursor zeigen.
