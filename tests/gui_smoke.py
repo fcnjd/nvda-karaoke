@@ -102,7 +102,17 @@ def main():
 	check(
 		"cursor resync enabled by default", settings.confspec["resyncOnCursorMove"] == "boolean(default=True)"
 	)
+	check(
+		"Smart Skip enabled in config by default", settings.confspec["smartSkip"] == "boolean(default=True)"
+	)
 	check("text area is read-only", not frame.text.IsEditable())
+	check("Smart Skip enabled by default", frame._smart_skip)
+	check(
+		"Smart Skip has no menu item",
+		not hasattr(frame, "_smartSkipMenuItem")
+		and all("Smart Skip" not in label for label in karaoke_labels),
+		karaoke_labels,
+	)
 	check("text area accessible name", frame.text.GetName() == "Lyrics", frame.text.GetName())
 
 	# -- displaying a document --------------------------------------------
@@ -224,19 +234,6 @@ def main():
 
 	frame._onToggleSpeakCommand(None)
 	check("voice during playback toggled", frame._karaoke_speak is True and frame._speakMenuItem.IsChecked())
-	frame._onToggleScrollCommand(None)
-	check(
-		"scrolling toggled", frame._scroll_during_playback is False and not frame._scrollMenuItem.IsChecked()
-	)
-	frame._karaoke_start = time.monotonic() - 15.4
-	frame._karaoke_index = -2
-	frame._onTimer(None)
-	check(
-		"caret follows line with scrolling disabled",
-		frame.text.GetInsertionPoint() == frame._lineBounds(6)[0],
-		frame.text.GetInsertionPoint(),
-	)
-	frame._onToggleScrollCommand(None)
 	frame._onToggleSpeakCommand(None)
 
 	frame._karaoke_speak = True
@@ -313,6 +310,32 @@ def main():
 	frame._onTimer(None)
 	frame._stopKaraoke()
 	check("marker removed on stop", frame.text.GetLineText(6) == "Line two")
+	# Smart Skip is selected in settings and re-read on the next start.
+	settings.conf()["smartSkip"] = False
+	frame._startKaraoke()
+	check("Smart Skip off re-read on start", frame._smart_skip is False)
+	frame._karaoke_start = time.monotonic() - (1500 + frame._offset_ms) / 1000
+	frame._onTimer(None)
+	check(
+		"Smart Skip off waits for own start without marker",
+		frame._karaoke_index == 0 and frame.text.GetLineText(6) == "Line two",
+	)
+	frame._karaoke_start = time.monotonic() - (3000 + frame._offset_ms) / 1000
+	frame._onTimer(None)
+	check("Smart Skip off advances at own start", frame._karaoke_index == 1)
+	frame._stopKaraoke()
+	settings.conf()["smartSkip"] = True
+	frame._startKaraoke()
+	check("Smart Skip on re-read on start", frame._smart_skip is True)
+	frame._karaoke_start = time.monotonic() - (1500 + frame._offset_ms) / 1000
+	frame._onTimer(None)
+	check("Smart Skip on advances at previous end", frame._karaoke_index == 1)
+	check("read-ahead marker appears", frame.text.GetLineText(6).startswith("█ Line two"))
+	check(
+		"cursor sits on the marked lyric line",
+		frame.text.GetInsertionPoint() == frame.text.XYToPosition(2, 6),
+	)
+	frame._stopKaraoke()
 	frame._displayResult(record, result)
 
 	# -- find / go to line --------------------------------------------------
@@ -558,10 +581,12 @@ def main():
 	check("settings panel title", panel.title == "Karaoke", panel.title)
 	check("settings panel default lead", panel.offsetSpin.GetValue() == -1000)
 	check("settings panel cursor resync default", panel.resyncCheckBox.GetValue() is True)
+	check("settings panel Smart Skip default", panel.smartSkipCheckBox.GetValue() is True)
+	check("settings panel has no following checkbox", hasattr(panel, "scrollCheckBox") is False)
 	check("settings panel limits", panel.offsetSpin.GetMin() == -5000 and panel.offsetSpin.GetMax() == 5000)
 	panel.cacheDirectoryEdit.SetValue(str(tmp / "chosen"))
 	panel.speakCheckBox.SetValue(True)
-	panel.scrollCheckBox.SetValue(False)
+	panel.smartSkipCheckBox.SetValue(False)
 	panel.resyncCheckBox.SetValue(False)
 	panel.offsetSpin.SetValue(250)
 	panel.onSave()
@@ -569,7 +594,7 @@ def main():
 		"settings panel saved the values",
 		settings.conf()["cacheDirectory"] == str(tmp / "chosen")
 		and settings.conf()["speakDuringPlayback"] is True
-		and settings.conf()["scrollDuringPlayback"] is False
+		and settings.conf()["smartSkip"] is False
 		and settings.conf()["resyncOnCursorMove"] is False
 		and settings.conf()["offsetMs"] == 250,
 		dict(settings.conf()),

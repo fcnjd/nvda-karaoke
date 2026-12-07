@@ -342,7 +342,7 @@ class KaraokeFrame(wx.Frame):
 		self._karaoke_marker_line = None
 		self._last_caret_position = None
 		self._setting_caret = False
-		self._scroll_during_playback = bool(settings.conf().get("scrollDuringPlayback", True))
+		self._smart_skip = bool(settings.conf().get("smartSkip", True))
 		self._resync_on_cursor_move = bool(settings.conf().get("resyncOnCursorMove", True))
 		# Karaoke does NOT read along by itself: speech output only on explicit
 		# request (menu item / its own key), otherwise the synthesis would slow
@@ -431,13 +431,6 @@ class KaraokeFrame(wx.Frame):
 				(_("Synchronize to current line"), "Ctrl+F9", self._onKaraokeSynchronizeCommand),
 			],
 		)
-		self._scrollMenuItem = self._addCheckItem(
-			karaokeMenu,
-			_("Scroll the lyrics"),
-			"Ctrl+Shift+S",
-			self._scroll_during_playback,
-			self._onToggleScrollCommand,
-		)
 		self._speakMenuItem = self._addCheckItem(
 			karaokeMenu,
 			_("Voice during playback"),
@@ -461,8 +454,6 @@ class KaraokeFrame(wx.Frame):
 		self.SetMenuBar(menuBar)
 
 	def _updateKaraokeMenuChecks(self):
-		if getattr(self, "_scrollMenuItem", None) is not None:
-			self._scrollMenuItem.Check(self._scroll_during_playback)
 		if getattr(self, "_speakMenuItem", None) is not None:
 			self._speakMenuItem.Check(self._karaoke_speak)
 
@@ -583,10 +574,11 @@ class KaraokeFrame(wx.Frame):
 			},
 		)
 		self._stopKaraoke()
-		self.text.Freeze()
+		# wxGTK corrupts the GtkTextBuffer when the text is replaced inside a
+		# Freeze/Thaw pair; the flicker guard is not worth a crash, and a Braille
+		# reader never sees the flicker.
 		self.text.SetValue("\n".join(docLines))
 		self.text.ShowPosition(0)
-		self.text.Thaw()
 		self._doc_lines = docLines
 		self._karaoke_map = karaokeMap
 		self._highlighted_line = None
@@ -664,12 +656,6 @@ class KaraokeFrame(wx.Frame):
 					speak(_("Synchronized."))
 				return
 
-	def _onToggleScrollCommand(self, event):
-		self._scroll_during_playback = not self._scroll_during_playback
-		settings.conf()["scrollDuringPlayback"] = self._scroll_during_playback
-		self._updateKaraokeMenuChecks()
-		speak(_("Scrolling on.") if self._scroll_during_playback else _("Scrolling off."))
-
 	def _onToggleSpeakCommand(self, event):
 		self._karaoke_speak = not self._karaoke_speak
 		settings.conf()["speakDuringPlayback"] = self._karaoke_speak
@@ -687,6 +673,7 @@ class KaraokeFrame(wx.Frame):
 		# offset up again here instead of holding the value from construction.
 		self._offset_ms = max(-5000, min(5000, int(settings.conf().get("offsetMs", -1000))))
 		self._resync_on_cursor_move = bool(settings.conf().get("resyncOnCursorMove", True))
+		self._smart_skip = bool(settings.conf().get("smartSkip", True))
 		self._karaoke_active = True
 		self._karaoke_index = -1
 		self._highlighted_line = None
@@ -726,7 +713,7 @@ class KaraokeFrame(wx.Frame):
 				if self._resync_on_cursor_move and self._pointsAtOtherLine(caret_position):
 					self._resyncToCaret()
 		elapsed = (time.monotonic() - self._karaoke_start) * 1000 - self._offset_ms
-		index = core.current_line_index(self._karaoke_map, elapsed)
+		index = core.current_line_index(self._karaoke_map, elapsed, self._smart_skip)
 		if index < 0:
 			self._karaoke_index = index
 			self._setMarker(None)
@@ -793,7 +780,9 @@ class KaraokeFrame(wx.Frame):
 		highlight = self._highlighted_line
 		old_marker_line = self._karaoke_marker_line
 		self._setting_caret = True
-		self.text.Freeze()
+		# wxGTK corrupts the GtkTextBuffer when the text is replaced inside a
+		# Freeze/Thaw pair; the flicker guard is not worth a crash, and a Braille
+		# reader never sees the flicker.
 		try:
 			view_lines = list(self._doc_lines)
 			if line is not None:
@@ -816,7 +805,6 @@ class KaraokeFrame(wx.Frame):
 			if highlight is not None:
 				self._highlightLine(highlight)
 		finally:
-			self.text.Thaw()
 			self._setting_caret = False
 
 	def _lineBounds(self, index):
@@ -848,8 +836,7 @@ class KaraokeFrame(wx.Frame):
 			return
 		self.text.SetStyle(bounds[0], bounds[1], self._highlight_style)
 		self._highlighted_line = index
-		if self._scroll_during_playback:
-			self.text.ShowPosition(bounds[0])
+		self.text.ShowPosition(bounds[0])
 
 	def _currentCaretLineText(self):
 		if not self.text.GetValue():

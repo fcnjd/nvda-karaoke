@@ -61,6 +61,10 @@ def install(config_path=None):
 	globalVars.appPid = os.getpid()
 	sys.modules["globalVars"] = globalVars
 
+	NVDAState = types.ModuleType("NVDAState")
+	NVDAState.WritePaths = types.SimpleNamespace(configDir=config_path)
+	sys.modules["NVDAState"] = NVDAState
+
 	# -- config ------------------------------------------------------------
 	config = types.ModuleType("config")
 

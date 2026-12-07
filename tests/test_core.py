@@ -120,6 +120,9 @@ def test_smart_skip_uses_real_end_only():
 	_doc, karaoke_map, _offset = core.build_document("T", "A", lines=lines)
 	assert core.current_line_index(karaoke_map, 1499) == 0
 	assert core.current_line_index(karaoke_map, 1500) == 1
+	assert core.current_line_index(karaoke_map, 1500, smart_skip=False) == 0
+	assert core.current_line_index(karaoke_map, 2999, smart_skip=False) == 0
+	assert core.current_line_index(karaoke_map, 3000, smart_skip=False) == 1
 	assert core.is_read_ahead(karaoke_map[1], 1500)
 	assert not core.is_read_ahead(karaoke_map[1], 3000)
 	assert core.current_line_index(karaoke_map, 4999) == 1
