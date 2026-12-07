@@ -12,7 +12,7 @@ removed and replaced by NVDA's wxPython GUI, NVDA's speech output and NVDA's
 tool menu/gesture/settings integration.
 
 * Add-on name: `karaoke`
-* Version: 1.2.0
+* Version: 1.2.1
 * Minimum NVDA version: 2024.1.0
 * Licence: GPL v2 or later
 * Repository: <https://github.com/fcnjd/nvda-karaoke>
@@ -29,6 +29,10 @@ tool menu/gesture/settings integration.
 * **Karaoke mode**: the current line is highlighted and scrolled into view
   (`Ctrl+F5` start, `Ctrl+F6` stop, `Ctrl+F7` repeat line, `Ctrl+F8` read the
   current line, `Ctrl+F9` synchronize playback to the line at the cursor).
+* **Re-sync on cursor movement**: moving the cursor to a timed lyric line while
+  karaoke plays aligns the clock to that line - the counterpart of the routing
+  key on the b.note device. On by default; can be switched off in the Karaoke
+  settings.
 * **Smart Skip**: when the source gives a real line end, the next line is shown
   as soon as the previous one stops sounding. If that is at least 500 ms before
   the next line starts, it is prefixed with a `█` marker while it is being read
@@ -38,8 +42,9 @@ tool menu/gesture/settings integration.
 * **Export**: File → Save as document... (`Ctrl+S`) writes the lyrics to
   `Documents/Karaoke/<artist> - <title>.txt`.
 * **Settings panel** in NVDA's settings dialog, category "Karaoke": cache
-  folder, speak the current line during playback, scroll automatically and the
-  timing offset (default −1000 ms, i.e. one second early; range −5000 … +5000 ms).
+  folder, speak the current line during playback, scroll automatically,
+  synchronization on cursor movement and the timing offset (default −1000 ms,
+  i.e. one second early; range −5000 … +5000 ms).
 * Full English and German localisation.
 
 ## Layout
