@@ -1,7 +1,7 @@
 # Karaoke
 
 * Autor: Julian Dreykorn
-* NVDA-Kompatibilität: 2024.1 und neuer
+* NVDA-Kompatibilität: 2024.1 bis 2026.3.2 (zuletzt getestet)
 * Lizenz: GNU General Public License, Version 2
 
 Das Karaoke-Add-on sucht Songtexte im Internet, zeigt sie in einem Fenster
@@ -50,16 +50,14 @@ ist (ob also Zeitstempel vorliegen).
 
 ## Karaoke-Modus
 
-Mit `Strg+F5` (Karaoke, Start) beginnt das Mitlaufen. Der Cursor springt an den
-Anfang jeder aktuellen Liedzeile, damit die Braillezeile dem Lied folgt. Die
-Zeile wird hervorgehoben und bei eingeschaltetem Mitscrollen in den sichtbaren
-Bereich gescrollt. Der Text folgt den Zeitstempeln des Liedes. `Strg+F6`
-stoppt. NVDA meldet Start und Stopp des Mitlaufs.
+Mit `Strg+F5` (Karaoke, Start) beginnt das Mitlaufen. Cursor und sichtbarer
+Bereich folgen immer jeder Liedzeile, damit die Braillezeile dem Lied folgt.
+Der Text folgt den Zeitstempeln des Liedes. `Strg+F6` stoppt den Mitlauf;
+danach bleibt der Cursor zum freien Lesen stehen. NVDA meldet Start und Stopp.
 
 * `Strg+F7` - Zeile wiederholen: springt eine Zeile zurück
 * `Strg+F8` - aktuelle Zeile vorlesen
 * `Strg+F9` - mit aktueller Zeile synchronisieren: während Karaoke läuft, den Cursor auf eine Zeile mit Zeitstempel setzen und die Karaoke-Uhr darauf ausrichten
-* `Strg+Umschalt+S` - automatisches Mitscrollen an/aus
 * `Strg+Umschalt+V` - Sprachausgabe beim Mitlauf an/aus
 
 Die Sprachausgabe beim Mitlauf ist standardmäßig aus, damit die Synthese das
@@ -76,7 +74,10 @@ Wenn die Quelle ein echtes Zeilenende liefert, zeigt Smart Skip die nächste
 Zeile schon beim Ende der vorherigen an. Liegt dieser Zeitpunkt mindestens
 500 ms vor ihrem Start, erscheint im Textfeld ein `█` vor der Zeile. Der
 Marker verschwindet innerhalb von 500 ms vor dem Zeilenstart oder beim
-Stoppen und wird nie in ein Dokument gespeichert.
+Stoppen und wird nie in ein Dokument gespeichert. Smart Skip ist standardmäßig
+eingeschaltet und lässt sich in den Karaoke-Einstellungen
+ausschalten. Dann erscheint jede Zeile erst bei ihrem eigenen Startzeitpunkt;
+ein Vorlauf-Marker erscheint nicht.
 
 ## Menü „Text“
 
@@ -99,8 +100,8 @@ damit auch ohne Internet anzeigen und mitsingen.
 
 ## Einstellungen
 
-Cache-Ordner, Vorlesen der aktuellen Zeile beim Mitlauf, automatisches
-Mitscrollen, Synchronisieren bei Cursorbewegung und der Zeitversatz lassen
+Cache-Ordner, Vorlesen der aktuellen Zeile beim Mitlauf, Smart Skip,
+Synchronisieren bei Cursorbewegung und der Zeitversatz lassen
 sich in den NVDA-Einstellungen in der Kategorie „Karaoke“ ändern.
 Der Zeitversatz steht standardmäßig auf −1000 ms: Der Text erscheint eine
 Sekunde früher. Der Bereich reicht von −5000 bis +5000 ms; positive Werte

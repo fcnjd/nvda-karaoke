@@ -37,7 +37,6 @@ GERMAN = {
 	"Repeat line": "Zeile &wiederholen",
 	"Read current line": "aktuelle Zeile &vorlesen",
 	"Synchronize to current line": "Mit aktueller Zeile &synchronisieren",
-	"Scroll the lyrics": "&Mitscrollen",
 	"Voice during playback": "Sprachausgabe beim &Mitlauf",
 	"&Text": "&Text",
 	"Find in lyrics...": "Im Liedtext &suchen...",
@@ -58,8 +57,6 @@ GERMAN = {
 	"Karaoke stopped.": "Karaoke gestoppt.",
 	"No lyrics loaded.": "Kein Liedtext geladen.",
 	"Synchronized.": "Synchronisiert.",
-	"Scrolling on.": "Mitscrollen an.",
-	"Scrolling off.": "Mitscrollen aus.",
 	"Voice output on.": "Sprachausgabe an.",
 	"Voice output off.": "Sprachausgabe aus.",
 	"No timestamps available for this title.": "Für diesen Titel liegen keine Zeitstempel vor.",
@@ -82,9 +79,7 @@ GERMAN = {
 	"Saving failed: {error}": "Speichern fehlgeschlagen: {error}",
 	"&Cache folder:": "&Cache-Ordner:",
 	"Speak the &current line during karaoke playback": "Aktuelle Zeile beim &Mitlauf vorlesen",
-	"&Scroll the lyrics automatically during karaoke playback": (
-		"Liedtext beim Mitlauf automatisch &mitscrollen"
-	),
+	"&Smart Skip during karaoke playback": "&Smart Skip beim Mitlauf",
 	"Timing &offset (milliseconds):": "Zeit&versatz (Millisekunden):",
 	"&Synchronize karaoke when the cursor moves": "Karaoke bei Cursorbewegung &synchronisieren",
 	"Opens the Karaoke window for searching and displaying song lyrics": (
@@ -107,8 +102,11 @@ unter Tastenbefehle in der Kategorie Karaoke individuell zuweisen.
 1.0.0: Erste Version: Online-Suche und Anzeige von Liedtexten,
 Karaoke-Wiedergabe mit optionaler Sprachausgabe, lokaler
 Offline-Zwischenspeicher und Export als Textdokument.""",
-	"""1.2.2: the cursor now follows each lyric line during karaoke playback,
-including when automatic scrolling is off. Starting and stopping are announced.
+	"""1.3.0: Smart Skip can be switched on or off in Karaoke settings. The cursor
+and visible view always follow the current line during playback. Updated NVDA
+APIs and tested with NVDA 2026.3.2.
+1.2.2: the cursor now follows each lyric line during karaoke playback.
+Starting and stopping are announced.
 1.2.1: cursor movement during karaoke playback now synchronizes the clock to
 the selected lyric line. This can be turned off in Karaoke settings.
 1.2.0: karaoke timing now defaults to a one-second lead in settings. Smart Skip
@@ -124,8 +122,11 @@ earlier request was still running.
 "Opens the Karaoke window for searching and displaying song lyrics" can be
 assigned individually under Input gestures, category Karaoke.
 1.0.0: first release: online lyric search and display, karaoke playback with
-optional voice output, local offline cache and export as a text document.""": """1.2.2: Der Cursor folgt beim Mitlauf jeder Liedzeile, auch wenn das
-automatische Mitscrollen ausgeschaltet ist. Start und Stopp werden gemeldet.
+optional voice output, local offline cache and export as a text document.""": """1.3.0: Smart Skip lässt sich in den Karaoke-Einstellungen ein- und ausschalten.
+Cursor und sichtbarer Bereich folgen beim Mitlauf immer der aktuellen Zeile.
+NVDA-APIs aktualisiert und mit NVDA 2026.3.2 getestet.
+1.2.2: Der Cursor folgt beim Mitlauf jeder Liedzeile.
+Start und Stopp werden gemeldet.
 1.2.1: Cursorbewegungen während des Mitlaufs synchronisieren die Karaoke-Uhr
 mit der gewählten Liedzeile. Dies lässt sich in den Karaoke-Einstellungen abschalten.
 1.2.0: Die Karaoke-Zeitsteuerung hat in den Einstellungen jetzt standardmäßig
