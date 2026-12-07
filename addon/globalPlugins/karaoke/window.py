@@ -717,9 +717,10 @@ class KaraokeFrame(wx.Frame):
 	def _pointsAtOtherLine(self, position):
 		"""Whether the cursor points at a line other than the running one.
 
-		Mirrors the b.note app, which only re-syncs when the reader points at a
-		different line: a click inside the line that is playing must not restart
-		it. ``Ctrl+F9`` still re-aligns explicitly, even on the same line.
+		Mirrors the behaviour of the reference implementation: only re-sync
+		when the reader points at a different line - a click inside the line
+		that is playing must not restart it. ``Ctrl+F9`` still re-aligns
+		explicitly, even on the same line.
 		"""
 		line, _column = self._textPosition(position)
 		if not 0 <= self._karaoke_index < len(self._karaoke_map):

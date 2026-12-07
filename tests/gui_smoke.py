@@ -170,7 +170,7 @@ def main():
 	check("own caret move does not resync clock", frame._karaoke_start == clock_after_follow)
 
 	# A routing key inside the line that is playing must not restart it -
-	# only pointing at a different line re-syncs, as on the b.note.
+	# only pointing at a different line re-syncs, as in the reference.
 	line_start = frame._lineBounds(frame._karaoke_map[1]["line"])[0]
 	frame.text.SetInsertionPoint(line_start + 3)
 	clock_inside_line = frame._karaoke_start
