@@ -58,11 +58,10 @@ danach bleibt der Cursor zum freien Lesen stehen. NVDA meldet Start und Stopp.
 * `Strg+F7` - Zeile wiederholen: springt eine Zeile zurück
 * `Strg+F8` - aktuelle Zeile vorlesen
 * `Strg+F9` - mit aktueller Zeile synchronisieren: während Karaoke läuft, den Cursor auf eine Zeile mit Zeitstempel setzen und die Karaoke-Uhr darauf ausrichten
-* `Strg+Umschalt+V` - Sprachausgabe beim Mitlauf an/aus
 
 Die Sprachausgabe beim Mitlauf ist standardmäßig aus, damit die Synthese das
-Mitscrollen nicht verzögert; jeder Menübefehl, der sie ändert, sagt den neuen
-Zustand an.
+Mitscrollen nicht verzögert. Sie lässt sich in den Karaoke-Einstellungen ein-
+und ausschalten.
 
 Standardmäßig richtet jede Cursorbewegung auf eine Liedzeile mit Zeitstempel
 während des Mitlaufs die Karaoke-Uhr auf diese Zeile aus. Das gilt auch für

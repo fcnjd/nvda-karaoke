@@ -57,11 +57,9 @@ when karaoke starts and stops.
 * `Ctrl+F7` - repeat line: steps one line back so it is played again
 * `Ctrl+F8` - read current line: speaks the line that is currently highlighted
 * `Ctrl+F9` - synchronize to current line: while karaoke is running, place the cursor on a timed lyric line and align the karaoke clock to it
-* `Ctrl+Shift+V` - switch voice output during playback on/off
 
 Voice output during playback is off by default so that the synthesiser does
-not slow the scrolling down; every menu command that changes it reports the
-new state.
+not slow the scrolling down. You can switch it on or off in Karaoke settings.
 
 By default, moving the cursor to a timed lyric line while karaoke is running
 also synchronizes the karaoke clock to that line. This includes Braille routing

@@ -32,11 +32,12 @@ of the song. Lyrics can be cached for offline use and saved as a plain text
 document.""",
 	),
 	# version
-	addon_version="1.3.0",
+	addon_version="1.3.1",
 	# Brief changelog for this version
 	# Translators: what's new content for the add-on version to be shown in the add-on store
 	addon_changelog=_(
-		"""1.3.0: Smart Skip can be switched on or off in Karaoke settings. The cursor
+		"""1.3.1: Voice output during playback is now controlled only in Karaoke settings.
+1.3.0: Smart Skip can be switched on or off in Karaoke settings. The cursor
 and visible view always follow the current line during playback. Updated NVDA
 APIs and tested with NVDA 2026.3.2.
 1.2.2: the cursor now follows each lyric line during karaoke playback.
