@@ -54,6 +54,7 @@ GERMAN = {
 	"Loaded {title} by {artist}: {count} lines.": "Geladen: {title} von {artist}, {count} Zeilen.",
 	"unknown title": "unbekannter Titel",
 	"unknown artist": "unbekannter Interpret",
+	"Karaoke started.": "Karaoke gestartet.",
 	"Karaoke stopped.": "Karaoke gestoppt.",
 	"No lyrics loaded.": "Kein Liedtext geladen.",
 	"Synchronized.": "Synchronisiert.",
@@ -106,7 +107,9 @@ unter Tastenbefehle in der Kategorie Karaoke individuell zuweisen.
 1.0.0: Erste Version: Online-Suche und Anzeige von Liedtexten,
 Karaoke-Wiedergabe mit optionaler Sprachausgabe, lokaler
 Offline-Zwischenspeicher und Export als Textdokument.""",
-	"""1.2.1: cursor movement during karaoke playback now synchronizes the clock to
+	"""1.2.2: the cursor now follows each lyric line during karaoke playback,
+including when automatic scrolling is off. Starting and stopping are announced.
+1.2.1: cursor movement during karaoke playback now synchronizes the clock to
 the selected lyric line. This can be turned off in Karaoke settings.
 1.2.0: karaoke timing now defaults to a one-second lead in settings. Smart Skip
 shows the next line after a real line end, with a marker during longer gaps.
@@ -121,7 +124,9 @@ earlier request was still running.
 "Opens the Karaoke window for searching and displaying song lyrics" can be
 assigned individually under Input gestures, category Karaoke.
 1.0.0: first release: online lyric search and display, karaoke playback with
-optional voice output, local offline cache and export as a text document.""": """1.2.1: Cursorbewegungen während des Mitlaufs synchronisieren die Karaoke-Uhr
+optional voice output, local offline cache and export as a text document.""": """1.2.2: Der Cursor folgt beim Mitlauf jeder Liedzeile, auch wenn das
+automatische Mitscrollen ausgeschaltet ist. Start und Stopp werden gemeldet.
+1.2.1: Cursorbewegungen während des Mitlaufs synchronisieren die Karaoke-Uhr
 mit der gewählten Liedzeile. Dies lässt sich in den Karaoke-Einstellungen abschalten.
 1.2.0: Die Karaoke-Zeitsteuerung hat in den Einstellungen jetzt standardmäßig
 eine Sekunde Vorlauf. Smart Skip zeigt die nächste Zeile nach einem echten
