@@ -12,7 +12,7 @@ removed and replaced by NVDA's wxPython GUI, NVDA's speech output and NVDA's
 tool menu/gesture/settings integration.
 
 * Add-on name: `karaoke`
-* Version: 1.2.2
+* Version: 1.3.0
 * Minimum NVDA version: 2024.1.0
 * Licence: GPL v2 or later
 * Repository: <https://github.com/fcnjd/nvda-karaoke>
@@ -26,13 +26,14 @@ tool menu/gesture/settings integration.
 * **Two providers**, both key-less: the [lrcmux](https://lrcmux.dev)
   aggregator first (usually word-synchronised), [LRCLIB](https://lrclib.net)
   as the search list and fallback.
-* **Karaoke mode**: the current line is highlighted and scrolled into view
-  (`Ctrl+F5` start, `Ctrl+F6` stop, `Ctrl+F7` repeat line, `Ctrl+F8` read the
-  current line, `Ctrl+F9` synchronize playback to the line at the cursor).
+* **Karaoke mode**: the current line is highlighted, scrolled into view and
+  taken by the cursor (`Ctrl+F5` start, `Ctrl+F6` stop, `Ctrl+F7` repeat line,
+  `Ctrl+F8` read the current line, `Ctrl+F9` synchronize playback to the line at
+  the cursor). Stopping leaves the cursor in place for free reading.
 * **The cursor follows the song**: on every line change the cursor is moved to
   the line being sung, so a Braille display follows along - the counterpart of
   the b.note device's caret behaviour (the colour highlight alone is invisible
-  on a display). Independent of automatic scrolling.
+  on a display). Always on, deliberately without a setting.
 * **Re-sync on cursor movement**: moving the cursor to a *different* timed lyric
   line while karaoke plays aligns the clock to that line - the counterpart of
   the routing key on the b.note device. On by default; can be switched off in
@@ -42,15 +43,17 @@ tool menu/gesture/settings integration.
 * **Smart Skip**: when the source gives a real line end, the next line is shown
   as soon as the previous one stops sounding. If that is at least 500 ms before
   the next line starts, it is prefixed with a `█` marker while it is being read
-  ahead; the marker is display-only and never saved.
+  ahead; the marker is display-only and never saved. On by default; can be
+  switched off in Karaoke settings, after which every line waits for its own
+  start and no marker appears.
 * **Offline cache**: every fetched song is stored as JSON and can be played
   back without any network access (File → Offline titles..., `Ctrl+O`).
 * **Export**: File → Save as document... (`Ctrl+S`) writes the lyrics to
   `Documents/Karaoke/<artist> - <title>.txt`.
 * **Settings panel** in NVDA's settings dialog, category "Karaoke": cache
-  folder, speak the current line during playback, scroll automatically,
-  synchronization on cursor movement and the timing offset (default −1000 ms,
-  i.e. one second early; range −5000 … +5000 ms).
+  folder, speak the current line during playback, Smart Skip, synchronization on
+  cursor movement and the timing offset (default −1000 ms, i.e. one second
+  early; range −5000 … +5000 ms).
 * Full English and German localisation.
 
 ## Layout
@@ -116,13 +119,16 @@ machine, the cache, the search dialog and the settings panel.
 
 ## Compatibility
 
-The add-on was verified **statically** against the official NVDA source at tag
-`release-2026.3.1` (commit `08788e9`): all 15 NVDA APIs it uses were resolved
-to their definitions in that release. `lastTestedNVDAVersion` in the manifest
-reflects that static check.
+`lastTestedNVDAVersion = 2026.3.2` in the manifest is not a guess: **NVDA
+2026.3.2, the current stable, is what the add-on was actually run and tested
+with.** In addition, all 16 NVDA APIs it uses were resolved statically against
+the official source at tag `release-2026.3.2` (commit `41a081d3`).
 
-It has **not** been executed inside NVDA: that needs Windows with NVDA, which
-was not available in the build environment. The wxPython GUI was exercised
-headlessly on Linux, which covers the layout and logic but not NVDA's
-screen-reader integration (object navigation, speech, braille). See
-`DELIVERY.md` for the manual test plan.
+`minimumNVDAVersion = 2024.1.0` is held by the APIs actually used — including
+`NVDAState.WritePaths`, which exists in 2024.1.
+
+What still cannot be checked from the build environment is the wxPython GUI on
+Windows and NVDA's screen-reader integration in detail (object navigation in
+unusual configurations, speech/braille timing under load). The GUI was exercised
+headlessly on Linux, which covers layout, menu wiring and the karaoke state
+machine. See `DELIVERY.md` for the manual test plan and the named gaps.
