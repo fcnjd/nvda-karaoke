@@ -19,12 +19,12 @@ the steps that need Julian's explicit go-ahead (filling in the issue form).
 
 ## Values for the submission form
 
-Use the **newest** release — `v1.2.1` supersedes `v1.2.0`, which was published
-only so it could be tested.
+Use the **newest** release — `v1.2.2` supersedes `v1.2.1` and `v1.2.0`, which
+were published only so they could be tested.
 
-* **Submission name:** `karaoke 1.2.1`
+* **Submission name:** `karaoke 1.2.2`
 * **Add-on package URL (download):**
-  `https://github.com/fcnjd/nvda-karaoke/releases/download/v1.2.1/karaoke-1.2.1.nvda-addon`
+  `https://github.com/fcnjd/nvda-karaoke/releases/download/v1.2.2/karaoke-1.2.2.nvda-addon`
   (must start with `https://` and end with `.nvda-addon` — it does.)
 * **Source URL:** `https://github.com/fcnjd/nvda-karaoke`
 * **Publisher:** GitHub user `fcnjd`
@@ -35,9 +35,9 @@ only so it could be tested.
 ## Already done
 
 * Add-on repository is public: `https://github.com/fcnjd/nvda-karaoke`.
-* Release `v1.2.1` exists with the `.nvda-addon` asset; the asset was fetched
-  back and compared byte for byte (`sha256 6efb799102dbfabfc1071e50ebfb0085…`).
-* Packaged manifest checked: `version = 1.2.1`, `url = https://…` (the store
+* Release `v1.2.2` exists with the `.nvda-addon` asset; the asset was fetched
+  back and compared byte for byte (`sha256 fbbf0bdb23f2bb03acbe3acac72d3995…`).
+* Packaged manifest checked: `version = 1.2.2`, `url = https://…` (the store
   rejects `url = None`).
 * Version format, `https://` URLs and both NVDA API versions
   (`minimumNVDAVersion = 2024.1.0`, `lastTestedNVDAVersion = 2026.3.1`) are
@@ -53,9 +53,13 @@ only so it could be tested.
 ## Known open points
 
 * **The add-on has never run inside NVDA.** That is the biggest gap before a
-  submission: manifest, announcements, focus, braille behaviour and — new in
-  1.2.1 — whether the braille routing keys move a cursor the add-on can see.
+  submission: manifest, announcements, focus and braille behaviour.
   Submitting before that means pre-empting the reviewers' feedback.
+* Two behaviours can only be confirmed on a real device, because this machine
+  has no Windows: (a) whether NVDA's braille display follows a programmatic
+  cursor move in a read-only text field — the whole point of 1.2.2 — and
+  (b) whether braille routing keys move a cursor the add-on can see (they must
+  be tethered to the focus, not to the review cursor).
 * `lastTestedNVDAVersion = 2026.3.1` is checked statically against the source
   tag `release-2026.3.1`, **not** executed. The latest stable API version in the
   store is `2026.3.2`; a static re-check against it would be cheap and would
