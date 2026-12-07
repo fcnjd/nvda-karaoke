@@ -340,7 +340,10 @@ class KaraokeFrame(wx.Frame):
 		self._karaoke_start = 0.0
 		self._highlighted_line = None
 		self._karaoke_marker_line = None
+		self._last_caret_position = None
+		self._setting_caret = False
 		self._scroll_during_playback = bool(settings.conf().get("scrollDuringPlayback", True))
+		self._resync_on_cursor_move = bool(settings.conf().get("resyncOnCursorMove", True))
 		# Karaoke does NOT read along by itself: speech output only on explicit
 		# request (menu item / its own key), otherwise the synthesis would slow
 		# the scrolling down.
@@ -588,6 +591,7 @@ class KaraokeFrame(wx.Frame):
 		self._karaoke_map = karaokeMap
 		self._highlighted_line = None
 		self._karaoke_marker_line = None
+		self._last_caret_position = self.text.GetInsertionPoint()
 		recordCopy = dict(record)
 		recordCopy.update(
 			{
@@ -644,9 +648,14 @@ class KaraokeFrame(wx.Frame):
 			speak(_("No lyrics loaded."))
 
 	def _onKaraokeSynchronizeCommand(self, event):
+		self._resyncToCaret()
+
+	def _resyncToCaret(self):
 		if not self._karaoke_active:
 			return
-		line, _column = self._textPosition(self.text.GetInsertionPoint())
+		caret_position = self.text.GetInsertionPoint()
+		self._last_caret_position = caret_position
+		line, _column = self._textPosition(caret_position)
 		for index, entry in enumerate(self._karaoke_map):
 			if entry["line"] == line:
 				self._karaoke_start = time.monotonic() - (entry["start"] + self._offset_ms) / 1000
@@ -680,10 +689,12 @@ class KaraokeFrame(wx.Frame):
 		# The window outlives a visit to NVDA's settings dialog, so pick the
 		# offset up again here instead of holding the value from construction.
 		self._offset_ms = max(-5000, min(5000, int(settings.conf().get("offsetMs", -1000))))
+		self._resync_on_cursor_move = bool(settings.conf().get("resyncOnCursorMove", True))
 		self._karaoke_active = True
 		self._karaoke_index = -1
 		self._highlighted_line = None
 		self._setMarker(None)
+		self._last_caret_position = self.text.GetInsertionPoint()
 		self._karaoke_start = time.monotonic()
 		self._timer.Start(TIMER_INTERVAL_MS)
 		self._onTimer(None)
@@ -705,6 +716,12 @@ class KaraokeFrame(wx.Frame):
 		if not self._karaoke_map:
 			self._stopKaraoke()
 			return
+		if not self._setting_caret:
+			caret_position = self.text.GetInsertionPoint()
+			if caret_position != self._last_caret_position:
+				self._last_caret_position = caret_position
+				if self._resync_on_cursor_move:
+					self._resyncToCaret()
 		elapsed = (time.monotonic() - self._karaoke_start) * 1000 - self._offset_ms
 		index = core.current_line_index(self._karaoke_map, elapsed)
 		if index < 0:
@@ -746,6 +763,7 @@ class KaraokeFrame(wx.Frame):
 		caret = self._textPosition(self.text.GetInsertionPoint())
 		highlight = self._highlighted_line
 		old_marker_line = self._karaoke_marker_line
+		self._setting_caret = True
 		self.text.Freeze()
 		try:
 			view_lines = list(self._doc_lines)
@@ -764,11 +782,13 @@ class KaraokeFrame(wx.Frame):
 
 			self.text.SetSelection(*(restore(point) for point in selection))
 			self.text.SetInsertionPoint(restore(caret))
+			self._last_caret_position = self.text.GetInsertionPoint()
 			self._highlighted_line = None
 			if highlight is not None:
 				self._highlightLine(highlight)
 		finally:
 			self.text.Thaw()
+			self._setting_caret = False
 
 	def _lineBounds(self, index):
 		"""Character range (start, end) of a paragraph, or ``None``."""
