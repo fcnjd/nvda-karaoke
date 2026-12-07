@@ -19,7 +19,7 @@ confspec = {
 	"cacheDirectory": 'string(default="")',
 	"speakDuringPlayback": "boolean(default=False)",
 	"scrollDuringPlayback": "boolean(default=True)",
-	"offsetMs": "integer(default=0, min=-60000, max=60000)",
+	"offsetMs": "integer(default=-1000, min=-5000, max=5000)",
 }
 
 
@@ -89,9 +89,9 @@ class KaraokeSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			# Translators: Label of a spin control for the karaoke timing offset in milliseconds.
 			_("Timing &offset (milliseconds):"),
 			gui.nvdaControls.SelectOnFocusSpinCtrl,
-			min=-60000,
-			max=60000,
-			initial=int(conf().get("offsetMs") or 0),
+			min=-5000,
+			max=5000,
+			initial=int(conf().get("offsetMs", -1000)),
 		)
 
 	def onSave(self):
