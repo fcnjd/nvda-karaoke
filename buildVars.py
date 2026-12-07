@@ -32,11 +32,14 @@ of the song. Lyrics can be cached for offline use and saved as a plain text
 document.""",
 	),
 	# version
-	addon_version="1.1.0",
+	addon_version="1.2.0",
 	# Brief changelog for this version
 	# Translators: what's new content for the add-on version to be shown in the add-on store
 	addon_changelog=_(
-		"""1.1.0: the search field is now an editable combo box. Type your query and
+		"""1.2.0: karaoke timing now defaults to a one-second lead in settings. Smart Skip
+shows the next line after a real line end, with a marker during longer gaps.
+Ctrl+F9 synchronizes playback to the lyric line at the cursor.
+1.1.0: the search field is now an editable combo box. Type your query and
 the suggestions appear in the same control, browse them with the up and down
 arrow keys, and press Enter to load the selected song or the text you typed. A
 persistent status line reports the number of suggestions. This also fixes

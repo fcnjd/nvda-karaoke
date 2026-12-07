@@ -54,6 +54,7 @@ def _fill_ends(lines):
 		if line.get("start") is not None:
 			if next_start is not None and line.get("end") is None:
 				line["end"] = next_start
+				line["end_filled"] = True
 			next_start = line["start"]
 
 
@@ -166,6 +167,7 @@ def build_document(title, artist, album=None, duration=None, source=None, lines=
 				{
 					"start": int(line["start"]),
 					"end": int(line["end"]) if line.get("end") is not None else None,
+					"end_filled": bool(line.get("end_filled")),
 					"line": offset + index,
 					"text": text,
 				}
@@ -173,14 +175,29 @@ def build_document(title, artist, album=None, duration=None, source=None, lines=
 	return doc_lines, karaoke_map, offset
 
 
+def is_read_ahead(entry, elapsed_ms):
+	"""Whether the displayed line has not reached its own start yet."""
+	return entry.get("start") is not None and entry["start"] > elapsed_ms
+
+
 def current_line_index(karaoke_map, elapsed_ms):
-	"""Index in ``karaoke_map`` of the line currently sounding, or ``-1``."""
+	"""Index of the line to show, using real preceding ends for Smart Skip."""
 	index = -1
 	for position, entry in enumerate(karaoke_map):
-		if elapsed_ms >= entry["start"]:
+		start = entry.get("start")
+		if start is None:
+			continue
+		ready = start
+		if position > 0:
+			previous = karaoke_map[position - 1]
+			if (
+				not previous.get("end_filled", True)
+				and previous.get("end") is not None
+				and previous["end"] >= previous.get("start", previous["end"])
+			):
+				ready = min(start, previous["end"])
+		if elapsed_ms >= ready:
 			index = position
-		else:
-			break
 	return index
 
 

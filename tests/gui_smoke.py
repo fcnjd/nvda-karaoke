@@ -70,6 +70,12 @@ def main():
 
 	# -- window and menu bar ----------------------------------------------
 	frame = KaraokeFrame(main_frame)
+	# Realise the window before driving its text control: on wxGTK, styling or
+	# re-filling a text view that was never shown corrupts the GTK text buffer
+	# and the process dies later in an unrelated call. In NVDA the window is
+	# always shown before karaoke runs, so this mirrors real use.
+	frame.Show()
+	wx.YieldIfNeeded()
 	menu_bar = frame.GetMenuBar()
 	menu_labels = [menu_bar.GetMenuLabelText(i) for i in range(menu_bar.GetMenuCount())]
 	check("menu bar has File/Karaoke/Text", menu_labels == ["File", "Karaoke", "Text"], menu_labels)
@@ -81,8 +87,17 @@ def main():
 		"karaoke menu items",
 		"Start" in karaoke_labels
 		and "Read current line" in karaoke_labels
-		and "Text later (+0.5 s)" in karaoke_labels,
+		and "Synchronize to current line" in karaoke_labels
+		and not any(
+			"Text later" in label or "Text earlier" in label or "Reset timing offset" in label
+			for label in karaoke_labels
+		),
 		karaoke_labels,
+	)
+	check(
+		"default lead and limits",
+		settings.confspec["offsetMs"] == "integer(default=-1000, min=-5000, max=5000)"
+		and frame._offset_ms == -1000,
 	)
 	check("text area is read-only", not frame.text.IsEditable())
 	check("text area accessible name", frame.text.GetName() == "Lyrics", frame.text.GetName())
@@ -127,13 +142,24 @@ def main():
 	frame._onKaraokeReadLineCommand(None)
 	check("read current line speaks it", "Line one" in nvda_stub.spoken, nvda_stub.spoken)
 
-	offset = frame._offset_ms
-	frame._onKaraokeEarlierCommand(None)
-	check("text earlier subtracts 500 ms", frame._offset_ms == offset - 500, frame._offset_ms)
-	frame._onKaraokeLaterCommand(None)
-	check("text later adds 500 ms", frame._offset_ms == offset, frame._offset_ms)
-	frame._onKaraokeResetOffsetCommand(None)
-	check("offset reset", frame._offset_ms == 0)
+	frame.text.SetInsertionPoint(frame._lineBounds(7)[0])
+	frame._onKaraokeSynchronizeCommand(None)
+	check("resync selects cursor line", frame._karaoke_index == 2 and frame._highlighted_line == 7)
+	check(
+		"resync aligns clock",
+		abs((time.monotonic() - frame._karaoke_start) * 1000 - (20000 + frame._offset_ms)) < 100,
+	)
+	frame._onTimer(None)
+	check("resync timer remains on cursor line", frame._karaoke_index == 2)
+	frame.text.SetInsertionPoint(0)
+	frame._onKaraokeSynchronizeCommand(None)
+	check("resync ignores untimed header", frame._karaoke_index == 2)
+	frame._karaoke_speak = True
+	nvda_stub.spoken.clear()
+	frame.text.SetInsertionPoint(frame._lineBounds(6)[0])
+	frame._onKaraokeSynchronizeCommand(None)
+	check("resync speaks when enabled", "Synchronized." in nvda_stub.spoken)
+	frame._karaoke_speak = False
 
 	frame._onToggleSpeakCommand(None)
 	check("voice during playback toggled", frame._karaoke_speak is True and frame._speakMenuItem.IsChecked())
@@ -147,6 +173,60 @@ def main():
 	frame._onKaraokeStopCommand(None)
 	check("karaoke stopped", not frame._karaoke_active and not frame._timer.IsRunning())
 	check("highlight cleared", frame._highlighted_line is None)
+	frame.text.SetInsertionPoint(frame._lineBounds(5)[0])
+	frame._onKaraokeSynchronizeCommand(None)
+	check("resync ignores stopped karaoke", frame._karaoke_index == -1)
+
+	# The offset lives in NVDA's settings; a change there must reach the next
+	# karaoke run even though the window object survives the settings dialog.
+	settings.conf()["offsetMs"] = 1500
+	frame._startKaraoke()
+	check("offset re-read when karaoke starts", frame._offset_ms == 1500, frame._offset_ms)
+	frame._onKaraokeStopCommand(None)
+	settings.conf()["offsetMs"] = -1000
+
+	# A real end gives a gap in which the next line is displayed early.
+	gap_result = dict(
+		result,
+		lines=core.normalize_lines(
+			[
+				{"text": "Line one", "start": 1000, "end": 1500},
+				{"text": "Line two", "start": 3000, "end": None},
+			]
+		),
+	)
+	frame._displayResult(record, gap_result)
+	frame.text.SetInsertionPoint(frame._lineBounds(5)[0])
+	frame._startKaraoke()
+	frame._karaoke_start = time.monotonic() - (1500 + frame._offset_ms) / 1000
+	frame._onTimer(None)
+	check("read-ahead marker shown", frame.text.GetLineText(6).startswith("█ Line two"))
+	check("marker absent from document", frame._doc_lines[6] == "Line two")
+	marker_dir = tmp / "marker_doc"
+	marker_dir.mkdir()
+	frame._documentsFolder = lambda: str(marker_dir)
+	frame._onSaveDocumentCommand(None)
+	marker_files = list(marker_dir.iterdir())
+	check(
+		"saved document omits marker",
+		bool(marker_files) and all("█" not in path.read_text(encoding="utf-8") for path in marker_files),
+	)
+	check("marker keeps highlight", frame._highlighted_line == 6)
+	check("marker keeps cursor paragraph", frame._textPosition(frame.text.GetInsertionPoint())[0] == 5)
+	frame._karaoke_start = time.monotonic() - (2501 + frame._offset_ms) / 1000
+	frame._onTimer(None)
+	check("marker removed below 500 ms", frame.text.GetLineText(6) == "Line two")
+	frame._karaoke_start = time.monotonic() - (2499 + frame._offset_ms) / 1000
+	frame._onTimer(None)
+	check("marker shown over 500 ms", frame.text.GetLineText(6).startswith("█ Line two"))
+	frame._karaoke_start = time.monotonic() - (3000 + frame._offset_ms) / 1000
+	frame._onTimer(None)
+	check("marker removed at line start", frame.text.GetLineText(6) == "Line two")
+	frame._karaoke_start = time.monotonic() - (1500 + frame._offset_ms) / 1000
+	frame._onTimer(None)
+	frame._stopKaraoke()
+	check("marker removed on stop", frame.text.GetLineText(6) == "Line two")
+	frame._displayResult(record, result)
 
 	# -- find / go to line --------------------------------------------------
 	frame._find_text = "Line two"
@@ -389,6 +469,8 @@ def main():
 	# -- settings panel ----------------------------------------------------
 	panel = settings.KaraokeSettingsPanel(frame)
 	check("settings panel title", panel.title == "Karaoke", panel.title)
+	check("settings panel default lead", panel.offsetSpin.GetValue() == -1000)
+	check("settings panel limits", panel.offsetSpin.GetMin() == -5000 and panel.offsetSpin.GetMax() == 5000)
 	panel.cacheDirectoryEdit.SetValue(str(tmp / "chosen"))
 	panel.speakCheckBox.SetValue(True)
 	panel.scrollCheckBox.SetValue(False)

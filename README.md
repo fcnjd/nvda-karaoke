@@ -12,7 +12,7 @@ removed and replaced by NVDA's wxPython GUI, NVDA's speech output and NVDA's
 tool menu/gesture/settings integration.
 
 * Add-on name: `karaoke`
-* Version: 1.0.1
+* Version: 1.2.0
 * Minimum NVDA version: 2024.1.0
 * Licence: GPL v2 or later
 * Repository: <https://github.com/fcnjd/nvda-karaoke>
@@ -28,14 +28,18 @@ tool menu/gesture/settings integration.
   as the search list and fallback.
 * **Karaoke mode**: the current line is highlighted and scrolled into view
   (`Ctrl+F5` start, `Ctrl+F6` stop, `Ctrl+F7` repeat line, `Ctrl+F8` read the
-  current line, `Ctrl+Shift+←/→` shift the timing, `Ctrl+Shift+0` reset it).
+  current line, `Ctrl+F9` synchronize playback to the line at the cursor).
+* **Smart Skip**: when the source gives a real line end, the next line is shown
+  as soon as the previous one stops sounding. If that is at least 500 ms before
+  the next line starts, it is prefixed with a `█` marker while it is being read
+  ahead; the marker is display-only and never saved.
 * **Offline cache**: every fetched song is stored as JSON and can be played
   back without any network access (File → Offline titles..., `Ctrl+O`).
 * **Export**: File → Save as document... (`Ctrl+S`) writes the lyrics to
   `Documents/Karaoke/<artist> - <title>.txt`.
 * **Settings panel** in NVDA's settings dialog, category "Karaoke": cache
-  folder, speak the current line during playback, scroll automatically,
-  timing offset.
+  folder, speak the current line during playback, scroll automatically and the
+  timing offset (default −1000 ms, i.e. one second early; range −5000 … +5000 ms).
 * Full English and German localisation.
 
 ## Layout
@@ -68,12 +72,22 @@ tools (`msgfmt`) and [Markdown](https://pypi.org/project/Markdown/):
 python -m venv .venv && . .venv/bin/activate
 pip install scons markdown
 
-scons            # -> karaoke-1.0.1.nvda-addon
+scons            # -> karaoke-1.2.0.nvda-addon
 scons pot        # -> karaoke.pot (translation template)
 ```
 
 Install the resulting `.nvda-addon` by opening it with NVDA running, or via
 NVDA menu → Tools → Add-on store → Install from external file.
+
+## Download and Add-on Store
+
+Releases are published as GitHub release assets:
+
+<https://github.com/fcnjd/nvda-karaoke/releases>
+
+The add-on has **not** been submitted to the NV Access Add-on Store yet; see
+[STORE_SUBMISSION.md](STORE_SUBMISSION.md) for the prepared submission and the
+open prerequisites.
 
 ## Verifying
 
