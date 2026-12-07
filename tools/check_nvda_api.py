@@ -30,6 +30,7 @@ MODULE_FILES = {
 	"ui": "source/ui.py",
 	"config": "source/config/__init__.py",
 	"globalVars": "source/globalVars.py",
+	"NVDAState": "source/NVDAState.py",
 }
 
 #: (module, attribute, human readable purpose)
@@ -47,7 +48,7 @@ REQUIRED: list[tuple[str, str, str]] = [
 	("speech", "speakMessage", "karaoke voice output"),
 	("ui", "message", "spoken status messages"),
 	("config", "conf", "persistent add-on configuration"),
-	("globalVars", "appArgs", "location of the NVDA configuration directory"),
+	("NVDAState", "WritePaths", "location of the NVDA configuration directory"),
 ]
 
 EXTRA: list[tuple[str, str, str]] = [

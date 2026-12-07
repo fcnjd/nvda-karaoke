@@ -180,15 +180,15 @@ def is_read_ahead(entry, elapsed_ms):
 	return entry.get("start") is not None and entry["start"] > elapsed_ms
 
 
-def current_line_index(karaoke_map, elapsed_ms):
-	"""Index of the line to show, using real preceding ends for Smart Skip."""
+def current_line_index(karaoke_map, elapsed_ms, smart_skip=True):
+	"""Index of the line to show; optionally use real preceding ends for Smart Skip."""
 	index = -1
 	for position, entry in enumerate(karaoke_map):
 		start = entry.get("start")
 		if start is None:
 			continue
 		ready = start
-		if position > 0:
+		if smart_skip and position > 0:
 			previous = karaoke_map[position - 1]
 			if (
 				not previous.get("end_filled", True)
