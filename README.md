@@ -12,7 +12,7 @@ removed and replaced by NVDA's wxPython GUI, NVDA's speech output and NVDA's
 tool menu/gesture/settings integration.
 
 * Add-on name: `karaoke`
-* Version: 1.2.1
+* Version: 1.2.2
 * Minimum NVDA version: 2024.1.0
 * Licence: GPL v2 or later
 * Repository: <https://github.com/fcnjd/nvda-karaoke>
@@ -29,10 +29,16 @@ tool menu/gesture/settings integration.
 * **Karaoke mode**: the current line is highlighted and scrolled into view
   (`Ctrl+F5` start, `Ctrl+F6` stop, `Ctrl+F7` repeat line, `Ctrl+F8` read the
   current line, `Ctrl+F9` synchronize playback to the line at the cursor).
-* **Re-sync on cursor movement**: moving the cursor to a timed lyric line while
-  karaoke plays aligns the clock to that line - the counterpart of the routing
-  key on the b.note device. On by default; can be switched off in the Karaoke
-  settings.
+* **The cursor follows the song**: on every line change the cursor is moved to
+  the line being sung, so a Braille display follows along - the counterpart of
+  the b.note device's caret behaviour (the colour highlight alone is invisible
+  on a display). Independent of automatic scrolling.
+* **Re-sync on cursor movement**: moving the cursor to a *different* timed lyric
+  line while karaoke plays aligns the clock to that line - the counterpart of
+  the routing key on the b.note device. On by default; can be switched off in
+  the Karaoke settings.
+* Starting and stopping karaoke announce "Karaoke started." / "Karaoke stopped."
+  as an NVDA message and in the status bar.
 * **Smart Skip**: when the source gives a real line end, the next line is shown
   as soon as the previous one stops sounding. If that is at least 500 ms before
   the next line starts, it is prefixed with a `█` marker while it is being read
