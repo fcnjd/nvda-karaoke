@@ -50,9 +50,11 @@ ist (ob also Zeitstempel vorliegen).
 
 ## Karaoke-Modus
 
-Mit `Strg+F5` (Karaoke, Start) beginnt das Mitlaufen. Die aktuelle Zeile wird
-hervorgehoben und in den sichtbaren Bereich gescrollt; der Text folgt den
-Zeitstempeln des Liedes. `Strg+F6` stoppt.
+Mit `Strg+F5` (Karaoke, Start) beginnt das Mitlaufen. Der Cursor springt an den
+Anfang jeder aktuellen Liedzeile, damit die Braillezeile dem Lied folgt. Die
+Zeile wird hervorgehoben und bei eingeschaltetem Mitscrollen in den sichtbaren
+Bereich gescrollt. Der Text folgt den Zeitstempeln des Liedes. `Strg+F6`
+stoppt. NVDA meldet Start und Stopp des Mitlaufs.
 
 * `Strg+F7` - Zeile wiederholen: springt eine Zeile zurück
 * `Strg+F8` - aktuelle Zeile vorlesen
