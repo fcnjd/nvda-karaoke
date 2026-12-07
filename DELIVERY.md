@@ -343,3 +343,65 @@ laufenden Mitlauf bleibt still.
 programmatischen Cursorzug in einem schreibgeschützten Textfeld folgt — genau
 das ist der Kern dieser Version — und ob die Routingtasten auf den Fokus oder
 den Review-Cursor zeigen.
+
+## 12. Version 1.3.0 — Smart Skip abschaltbar, Mitführen immer an, aktuelle APIs
+
+Julian hat 1.2.2 in NVDA 2026.3.2 (neueste Stable) getestet: läuft, Cursor und
+Braillezeile folgen. Danach zwei Entscheidungen: Das Mitführen soll **keine**
+Einstellung sein (wer frei lesen will, beendet den Mitlauf mit `Strg+F6`), und
+Smart Skip soll **nur** als Kontrollkästchen in den Einstellungen existieren,
+nicht zusätzlich im Karaoke-Menü. Außerdem: keine deprecateten NVDA-APIs.
+
+Änderungen:
+
+* Der Konfigurationseintrag `scrollDuringPlayback` wird **nicht mehr gelesen**
+  (bleibt nur im `confspec`, damit bestehende Profile ohne Validierungswarnung
+  laden). Einstellung, Menüpunkt und `Strg+Umschalt+S` sind entfallen;
+  `_moveCaretToLine` und `ShowPosition` laufen unbedingt.
+* Neue Einstellung `smartSkip` (Vorgabe an), nur als Kontrollkästchen; beim
+  Start des Mitlaufs neu gelesen. `core.current_line_index(..., smart_skip=)`:
+  aus heißt, jede Zeile erscheint zu ihrem eigenen Start, und es erscheint kein
+  Vorlauf-Marker (nichts wird mehr vorzeitig gezeigt).
+* **Absturz beseitigt.** Der Liedtext wird nicht mehr innerhalb von
+  `Freeze()`/`Thaw()` ersetzt. Auf wxGTK korrumpiert das den GtkTextBuffer; der
+  Prozess stirbt später in einem fremden `SetInsertionPoint`
+  (`gtk_text_buffer_select_range`). Der Fehler ist **ohne Add-on reproduzierbar**
+  und wurde bisektiert: nötig sind *beides* – die Freeze-Klammer und der
+  `SetValue` (je 500 Durchläufe: ohne Freeze oder ohne `SetValue` läuft es
+  durch; ohne Freeze 3000 Durchläufe stabil, mit der ursprünglichen Kombination
+  Absturz). Der Flackerschutz war den Absturz nicht wert, und ein Braille-Leser
+  sieht das Flackern nicht.
+* Aktuelle APIs: `settings.defaultCacheDirectory()` liest
+  `NVDAState.WritePaths.configDir` statt `globalVars.appArgs.configPath`
+  (`globalVars` ist „scheduled for deprecation“); `NVDAState.WritePaths` gibt es
+  bereits in 2024.1.0, das Minimum bleibt also. Stub und API-Prüfer folgen.
+* `lastTestedNVDAVersion = 2026.3.2` — diesmal kein statischer Wert, sondern die
+  Version, mit der wirklich getestet wurde. Kein anderes benutztes Symbol ist in
+  2026.3.2 deprecatet (die Deprecations der Version betreffen nur Braille,
+  `touchTracker`, die entfernten `ui`-COM-Konstanten und `languageHandler`).
+
+### Verifikation 1.3.0
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `pytest tests/` | **24/24 grün** |
+| `tests/gui_smoke.py` (Xvfb, `PYTHONFAULTHANDLER=1`) | **114/114 grün**, kein Absturz |
+| `ruff check` / `ruff format --check` | sauber |
+| NVDA-_API-Prüfer gegen `release-2026.3.2` (Tag `41a081d3`, echt ausgepackt) | **16/16 vorhanden** |
+| `scons` → `karaoke-1.3.0.nvda-addon`, Manifest im Paket | `version = 1.3.0`, `lastTestedNVDAVersion = 2026.3.2`, `minimumNVDAVersion = 2024.1.0` |
+| Release-Asset zurückgeladen und verglichen | byte-identisch, `sha256 b1fb8b08…c3645` |
+
+**Gegenprobe (Test-Qualität):** Wird der Smart-Skip-Schalter im Timer ignoriert,
+scheitert genau die passende Prüfung (113/114) – die Verdrahtung ist also
+wirklich abgedeckt und nicht bloß zugesichert.
+
+**Vom unabhängigen Review benannte, bewusst hingenommene Punkte:** Die Prüfung
+„Smart Skip has no menu item“ sucht zusätzlich nach dem Text im Menü (nicht nur
+nach dem Attributnamen); die Prüfung „cursor sits on the marked lyric line“ ist
+so umbenannt, weil sie nicht allein die Cursor-Wiederherstellung aus `_setMarker`
+beweist (das tun „marker keeps cursor paragraph“ und „marker keeps highlight“).
+
+**Offen (nur am Gerät):** Wirkt sich das Entfernen der `Freeze`-Klammer unter
+Windows anders aus? Dort ist das Textfeld ein natives Edit-Control, der
+GTK-Textpuffer-Fehler sollte nicht auftreten — das ist eine begründete Annahme,
+kein Beleg. Ebenso offen: Re-Sync bei Braille-Kopplung auf den Review-Cursor.
