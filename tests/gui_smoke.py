@@ -99,6 +99,9 @@ def main():
 		settings.confspec["offsetMs"] == "integer(default=-1000, min=-5000, max=5000)"
 		and frame._offset_ms == -1000,
 	)
+	check(
+		"cursor resync enabled by default", settings.confspec["resyncOnCursorMove"] == "boolean(default=True)"
+	)
 	check("text area is read-only", not frame.text.IsEditable())
 	check("text area accessible name", frame.text.GetName() == "Lyrics", frame.text.GetName())
 
@@ -143,6 +146,31 @@ def main():
 	check("read current line speaks it", "Line one" in nvda_stub.spoken, nvda_stub.spoken)
 
 	frame.text.SetInsertionPoint(frame._lineBounds(7)[0])
+	frame._onTimer(None)
+	check("cursor move selects timed line", frame._karaoke_index == 2 and frame._highlighted_line == 7)
+	check(
+		"cursor move aligns clock",
+		abs((time.monotonic() - frame._karaoke_start) * 1000 - (20000 + frame._offset_ms)) < 100,
+	)
+	clock_before_untimed = frame._karaoke_start
+	frame.text.SetInsertionPoint(0)
+	frame._onTimer(None)
+	check("cursor move ignores untimed header", frame._karaoke_start == clock_before_untimed)
+
+	settings.conf()["resyncOnCursorMove"] = False
+	frame._stopKaraoke()
+	frame._startKaraoke()
+	check("cursor resync setting re-read on start", frame._resync_on_cursor_move is False)
+	frame.text.SetInsertionPoint(frame._lineBounds(7)[0])
+	clock_before_disabled = frame._karaoke_start
+	frame._onTimer(None)
+	check("disabled cursor resync leaves clock alone", frame._karaoke_start == clock_before_disabled)
+	settings.conf()["resyncOnCursorMove"] = True
+	frame._stopKaraoke()
+	frame._startKaraoke()
+	check("cursor resync re-enabled on start", frame._resync_on_cursor_move is True)
+
+	frame.text.SetInsertionPoint(frame._lineBounds(7)[0])
 	frame._onKaraokeSynchronizeCommand(None)
 	check("resync selects cursor line", frame._karaoke_index == 2 and frame._highlighted_line == 7)
 	check(
@@ -160,6 +188,12 @@ def main():
 	frame._onKaraokeSynchronizeCommand(None)
 	check("resync speaks when enabled", "Synchronized." in nvda_stub.spoken)
 	frame._karaoke_speak = False
+	# ... and it must stay silent while voice output is off, for the
+	# cursor-move path as well as the explicit command.
+	nvda_stub.spoken.clear()
+	frame.text.SetInsertionPoint(frame._lineBounds(5)[0])
+	frame._onTimer(None)
+	check("cursor resync is silent while voice is off", not nvda_stub.spoken, nvda_stub.spoken)
 
 	frame._onToggleSpeakCommand(None)
 	check("voice during playback toggled", frame._karaoke_speak is True and frame._speakMenuItem.IsChecked())
@@ -174,6 +208,9 @@ def main():
 	check("karaoke stopped", not frame._karaoke_active and not frame._timer.IsRunning())
 	check("highlight cleared", frame._highlighted_line is None)
 	frame.text.SetInsertionPoint(frame._lineBounds(5)[0])
+	clock_before_stopped = frame._karaoke_start
+	frame._onTimer(None)
+	check("cursor move ignores stopped karaoke", frame._karaoke_start == clock_before_stopped)
 	frame._onKaraokeSynchronizeCommand(None)
 	check("resync ignores stopped karaoke", frame._karaoke_index == -1)
 
@@ -196,11 +233,14 @@ def main():
 		),
 	)
 	frame._displayResult(record, gap_result)
-	frame.text.SetInsertionPoint(frame._lineBounds(5)[0])
+	frame.text.SetInsertionPoint(frame._lineBounds(6)[0])
 	frame._startKaraoke()
 	frame._karaoke_start = time.monotonic() - (1500 + frame._offset_ms) / 1000
+	clock_before_marker = frame._karaoke_start
 	frame._onTimer(None)
 	check("read-ahead marker shown", frame.text.GetLineText(6).startswith("█ Line two"))
+	frame._onTimer(None)
+	check("marker restoration does not resync", frame._karaoke_start == clock_before_marker)
 	check("marker absent from document", frame._doc_lines[6] == "Line two")
 	marker_dir = tmp / "marker_doc"
 	marker_dir.mkdir()
@@ -212,7 +252,7 @@ def main():
 		bool(marker_files) and all("█" not in path.read_text(encoding="utf-8") for path in marker_files),
 	)
 	check("marker keeps highlight", frame._highlighted_line == 6)
-	check("marker keeps cursor paragraph", frame._textPosition(frame.text.GetInsertionPoint())[0] == 5)
+	check("marker keeps cursor paragraph", frame._textPosition(frame.text.GetInsertionPoint())[0] == 6)
 	frame._karaoke_start = time.monotonic() - (2501 + frame._offset_ms) / 1000
 	frame._onTimer(None)
 	check("marker removed below 500 ms", frame.text.GetLineText(6) == "Line two")
@@ -470,10 +510,12 @@ def main():
 	panel = settings.KaraokeSettingsPanel(frame)
 	check("settings panel title", panel.title == "Karaoke", panel.title)
 	check("settings panel default lead", panel.offsetSpin.GetValue() == -1000)
+	check("settings panel cursor resync default", panel.resyncCheckBox.GetValue() is True)
 	check("settings panel limits", panel.offsetSpin.GetMin() == -5000 and panel.offsetSpin.GetMax() == 5000)
 	panel.cacheDirectoryEdit.SetValue(str(tmp / "chosen"))
 	panel.speakCheckBox.SetValue(True)
 	panel.scrollCheckBox.SetValue(False)
+	panel.resyncCheckBox.SetValue(False)
 	panel.offsetSpin.SetValue(250)
 	panel.onSave()
 	check(
@@ -481,6 +523,7 @@ def main():
 		settings.conf()["cacheDirectory"] == str(tmp / "chosen")
 		and settings.conf()["speakDuringPlayback"] is True
 		and settings.conf()["scrollDuringPlayback"] is False
+		and settings.conf()["resyncOnCursorMove"] is False
 		and settings.conf()["offsetMs"] == 250,
 		dict(settings.conf()),
 	)
