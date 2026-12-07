@@ -19,11 +19,11 @@ the steps that need Julian's explicit go-ahead (filling in the issue form).
 
 ## Values for the submission form
 
-Use the **newest** release — `v1.3.0` supersedes the test releases before it.
+Use the **newest** release — `v1.3.1` supersedes the test releases before it.
 
-* **Submission name:** `karaoke 1.3.0`
+* **Submission name:** `karaoke 1.3.1`
 * **Add-on package URL (download):**
-  `https://github.com/fcnjd/nvda-karaoke/releases/download/v1.3.0/karaoke-1.3.0.nvda-addon`
+  `https://github.com/fcnjd/nvda-karaoke/releases/download/v1.3.1/karaoke-1.3.1.nvda-addon`
   (must start with `https://` and end with `.nvda-addon` — it does.)
 * **Source URL:** `https://github.com/fcnjd/nvda-karaoke`
 * **Publisher:** GitHub user `fcnjd`
@@ -34,9 +34,9 @@ Use the **newest** release — `v1.3.0` supersedes the test releases before it.
 ## Already done
 
 * Add-on repository is public: `https://github.com/fcnjd/nvda-karaoke`.
-* Release `v1.3.0` exists with the `.nvda-addon` asset; the asset was fetched
-  back and compared byte for byte (`sha256 b1fb8b08aad7e882c2febc00451be6e3…`).
-* Packaged manifest checked: `version = 1.3.0`, `url = https://…` (the store
+* Release `v1.3.1` exists with the `.nvda-addon` asset; the asset was fetched
+  back and compared byte for byte (`sha256 2cffca662eff6dd6311aa78a9a615d3c…`).
+* Packaged manifest checked: `version = 1.3.1`, `url = https://…` (the store
   rejects `url = None`).
 * Version format, `https://` URLs and both NVDA API versions
   (`minimumNVDAVersion = 2024.1.0`, `lastTestedNVDAVersion = 2026.3.1`) are
