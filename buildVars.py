@@ -32,11 +32,13 @@ of the song. Lyrics can be cached for offline use and saved as a plain text
 document.""",
 	),
 	# version
-	addon_version="1.2.1",
+	addon_version="1.2.2",
 	# Brief changelog for this version
 	# Translators: what's new content for the add-on version to be shown in the add-on store
 	addon_changelog=_(
-		"""1.2.1: cursor movement during karaoke playback now synchronizes the clock to
+		"""1.2.2: the cursor now follows each lyric line during karaoke playback,
+including when automatic scrolling is off. Starting and stopping are announced.
+1.2.1: cursor movement during karaoke playback now synchronizes the clock to
 the selected lyric line. This can be turned off in Karaoke settings.
 1.2.0: karaoke timing now defaults to a one-second lead in settings. Smart Skip
 shows the next line after a real line end, with a marker during longer gaps.

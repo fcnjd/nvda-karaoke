@@ -48,9 +48,11 @@ title (that is, whether timestamps are available).
 
 ## Karaoke mode
 
-Press `Ctrl+F5` (Karaoke, Start) to start the sing-along. The current line is
-highlighted and scrolled into view; the text follows the timestamps of the
-song. `Ctrl+F6` stops it.
+Press `Ctrl+F5` (Karaoke, Start) to start the sing-along. The cursor moves to
+the start of each current lyric line, so the Braille display follows the song.
+The line is highlighted and, when automatic scrolling is on, scrolled into view.
+The text follows the timestamps of the song. `Ctrl+F6` stops it. NVDA announces
+when karaoke starts and stops.
 
 * `Ctrl+F7` - repeat line: steps one line back so it is played again
 * `Ctrl+F8` - read current line: speaks the line that is currently highlighted
