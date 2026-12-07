@@ -1,15 +1,12 @@
 # Karaoke — NVDA add-on
 
-Search song lyrics online, read them in a window with a real menu bar, and
+Search song lyrics online, read them in a native window, and
 sing along with the karaoke mode that scrolls the text by the LRC timestamps
 of the song. Lyrics can be cached for offline use and exported as a plain text
 document.
 
 This is an NVDA add-on (global plugin) built from the free-standing
-lyrics/karaoke concept of a braille notepad application. All device-specific
-code (braille keyboard handling, device UI toolkit, device paths) has been
-removed and replaced by NVDA's wxPython GUI, NVDA's speech output and NVDA's
-tool menu/gesture/settings integration.
+lyrics/karaoke concept of a braille notepad application.
 
 * Add-on name: `karaoke`
 * Version: 1.3.1
@@ -31,15 +28,10 @@ tool menu/gesture/settings integration.
   `Ctrl+F8` read the current line, `Ctrl+F9` synchronize playback to the line at
   the cursor). Stopping leaves the cursor in place for free reading.
 * **The cursor follows the song**: on every line change the cursor is moved to
-  the line being sung, so a Braille display follows along - the counterpart of
-  the b.note device's caret behaviour (the colour highlight alone is invisible
-  on a display). Always on, deliberately without a setting.
+  the line being sung, so a Braille display follows along.
 * **Re-sync on cursor movement**: moving the cursor to a *different* timed lyric
-  line while karaoke plays aligns the clock to that line - the counterpart of
-  the routing key on the b.note device. On by default; can be switched off in
+  line while karaoke plays aligns the clock to that line. On by default; can be switched off in
   the Karaoke settings.
-* Starting and stopping karaoke announce "Karaoke started." / "Karaoke stopped."
-  as an NVDA message and in the status bar.
 * **Smart Skip**: when the source gives a real line end, the next line is shown
   as soon as the previous one stops sounding. If that is at least 500 ms before
   the next line starts, it is prefixed with a `█` marker while it is being read
@@ -54,7 +46,6 @@ tool menu/gesture/settings integration.
   folder, speak the current line during playback, Smart Skip, synchronization on
   cursor movement and the timing offset (default −1000 ms, i.e. one second
   early; range −5000 … +5000 ms).
-* Full English and German localisation.
 
 ## Layout
 
@@ -99,10 +90,6 @@ Releases are published as GitHub release assets:
 
 <https://github.com/fcnjd/nvda-karaoke/releases>
 
-The add-on has **not** been submitted to the NV Access Add-on Store yet; see
-[STORE_SUBMISSION.md](STORE_SUBMISSION.md) for the prepared submission and the
-open prerequisites.
-
 ## Verifying
 
 ```bash
@@ -127,8 +114,3 @@ the official source at tag `release-2026.3.2` (commit `41a081d3`).
 `minimumNVDAVersion = 2024.1.0` is held by the APIs actually used — including
 `NVDAState.WritePaths`, which exists in 2024.1.
 
-What still cannot be checked from the build environment is the wxPython GUI on
-Windows and NVDA's screen-reader integration in detail (object navigation in
-unusual configurations, speech/braille timing under load). The GUI was exercised
-headlessly on Linux, which covers layout, menu wiring and the karaoke state
-machine. See `DELIVERY.md` for the manual test plan and the named gaps.
