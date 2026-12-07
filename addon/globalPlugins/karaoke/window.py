@@ -625,10 +625,7 @@ class KaraokeFrame(wx.Frame):
 		self._startKaraoke()
 
 	def _onKaraokeStopCommand(self, event):
-		wasSpoken = self._karaoke_speak
 		self._stopKaraoke()
-		if wasSpoken:
-			speak(_("Karaoke stopped."))
 
 	def _onKaraokeRepeatCommand(self, event):
 		if self._karaoke_map and self._karaoke_index >= 0:
@@ -698,8 +695,11 @@ class KaraokeFrame(wx.Frame):
 		self._karaoke_start = time.monotonic()
 		self._timer.Start(TIMER_INTERVAL_MS)
 		self._onTimer(None)
+		# Translators: Announced when karaoke playback starts.
+		self._announce(_("Karaoke started."))
 
 	def _stopKaraoke(self):
+		was_active = self._karaoke_active
 		self._karaoke_active = False
 		self._karaoke_index = -1
 		try:
@@ -709,6 +709,9 @@ class KaraokeFrame(wx.Frame):
 			log.debug("stopping the karaoke timer failed", exc_info=True)
 		self._clearHighlight()
 		self._setMarker(None)
+		if was_active:
+			# Translators: Announced when karaoke playback stops.
+			self._announce(_("Karaoke stopped."))
 
 	def _onTimer(self, event):
 		if not self._karaoke_active:
@@ -720,7 +723,7 @@ class KaraokeFrame(wx.Frame):
 			caret_position = self.text.GetInsertionPoint()
 			if caret_position != self._last_caret_position:
 				self._last_caret_position = caret_position
-				if self._resync_on_cursor_move:
+				if self._resync_on_cursor_move and self._pointsAtOtherLine(caret_position):
 					self._resyncToCaret()
 		elapsed = (time.monotonic() - self._karaoke_start) * 1000 - self._offset_ms
 		index = core.current_line_index(self._karaoke_map, elapsed)
@@ -741,6 +744,7 @@ class KaraokeFrame(wx.Frame):
 		self._setMarker(marker_line)
 		if not index_changed:
 			return
+		self._moveCaretToLine(entry["line"])
 		self._highlightLine(entry["line"])
 		if self._karaoke_speak:
 			try:
@@ -749,6 +753,31 @@ class KaraokeFrame(wx.Frame):
 				log.exception("speech output failed")
 
 	# -- text helpers ------------------------------------------------------
+
+	def _pointsAtOtherLine(self, position):
+		"""Whether the cursor points at a line other than the running one.
+
+		Mirrors the b.note app, which only re-syncs when the reader points at a
+		different line: a click inside the line that is playing must not restart
+		it. ``Ctrl+F9`` still re-aligns explicitly, even on the same line.
+		"""
+		line, _column = self._textPosition(position)
+		if not 0 <= self._karaoke_index < len(self._karaoke_map):
+			return True
+		return self._karaoke_map[self._karaoke_index]["line"] != line
+
+	def _moveCaretToLine(self, line):
+		"""Follow the timed lyric line without treating this as user navigation."""
+		column = 2 if line == self._karaoke_marker_line else 0
+		position = self.text.XYToPosition(column, line)
+		if position == -1:
+			return
+		self._setting_caret = True
+		try:
+			self.text.SetInsertionPoint(position)
+			self._last_caret_position = self.text.GetInsertionPoint()
+		finally:
+			self._setting_caret = False
 
 	def _textPosition(self, position):
 		"""Return paragraph and column for a character position in the view."""

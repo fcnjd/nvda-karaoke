@@ -129,9 +129,6 @@ msgstr "unbekannter Titel"
 msgid "unknown artist"
 msgstr "unbekannter Interpret"
 
-msgid "Karaoke stopped."
-msgstr "Karaoke gestoppt."
-
 msgid "No lyrics loaded."
 msgstr "Kein Liedtext geladen."
 
@@ -152,6 +149,12 @@ msgstr "Sprachausgabe aus."
 
 msgid "No timestamps available for this title."
 msgstr "Für diesen Titel liegen keine Zeitstempel vor."
+
+msgid "Karaoke started."
+msgstr "Karaoke gestartet."
+
+msgid "Karaoke stopped."
+msgstr "Karaoke gestoppt."
 
 msgid "Text to find:"
 msgstr "Zu suchender Text:"
@@ -231,6 +234,8 @@ msgstr ""
 "Textdatei speichern."
 
 msgid ""
+"1.2.2: the cursor now follows each lyric line during karaoke playback,\n"
+"including when automatic scrolling is off. Starting and stopping are announced.\n"
 "1.2.1: cursor movement during karaoke playback now synchronizes the clock to\n"
 "the selected lyric line. This can be turned off in Karaoke settings.\n"
 "1.2.0: karaoke timing now defaults to a one-second lead in settings. Smart Skip\n"
@@ -248,6 +253,8 @@ msgid ""
 "1.0.0: first release: online lyric search and display, karaoke playback with\n"
 "optional voice output, local offline cache and export as a text document."
 msgstr ""
+"1.2.2: Der Cursor folgt beim Mitlauf jeder Liedzeile, auch wenn das\n"
+"automatische Mitscrollen ausgeschaltet ist. Start und Stopp werden gemeldet.\n"
 "1.2.1: Cursorbewegungen während des Mitlaufs synchronisieren die Karaoke-Uhr\n"
 "mit der gewählten Liedzeile. Dies lässt sich in den Karaoke-Einstellungen abschalten.\n"
 "1.2.0: Die Karaoke-Zeitsteuerung hat in den Einstellungen jetzt standardmäßig\n"
